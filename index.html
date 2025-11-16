@@ -1,0 +1,2685 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulário de Pesquisa - Emater</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2e7d32">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo-section">
+                <h1>EMATER</h1>
+                <p>Empresa de Assistência Técnica e Extensão Rural</p>
+            </div>
+            <div class="form-title">
+                <h2>Formulário de Pesquisa - Pequenos Produtores Rurais</h2>
+            </div>
+            <div class="header-info">
+                <div id="status-indicator" class="status-badge">
+                    <span style="color: #2e7d32;">●</span> Online
+                </div>
+                <div id="geo-status" class="geo-badge">
+                    <span style="color: #666;">📍 GPS aguardando... (opcional)</span>
+                </div>
+                <div class="contador-sessao">
+                    <span>📋</span>
+                    <span id="contador-questionarios">0</span>
+                    <span class="contador-label">aplicados</span>
+                </div>
+                <div class="sync-controls">
+                    <button type="button" id="btn-sync-manual" class="btn-sync" onclick="sincronizarManual()" title="Sincronizar dados">
+                        🔄 Sincronizar
+                    </button>
+                    <span id="badge-sync" class="badge-pendente" style="display: none;">0</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBar"></div>
+        </div>
+
+        <form id="surveyForm" class="survey-form">
+            <!-- Módulo I: Consentimento & Identificação -->
+            <section class="form-section active" id="section-0">
+                <div class="section-header">
+                    <h3>Módulo I - Consentimento & Identificação</h3>
+                </div>
+
+                <div class="info-box">
+                    <p><strong>Prezado(a) produtor(a) rural,</strong></p>
+                    <p>Esta pesquisa tem como objetivo coletar informações importantes sobre a produção rural para melhorar os serviços de assistência técnica prestados pela Emater-RO.</p>
+                    <p>Suas respostas serão tratadas de forma confidencial e utilizadas apenas para fins estatísticos e de planejamento.</p>
+                    <p><strong>Tempo estimado:</strong> 15-20 minutos</p>
+                    <p style="margin-top: 12px; padding: 10px; background: #e3f2fd; border-left: 4px solid #1976d2; border-radius: 4px;">
+                        <strong>💡 Dica:</strong> O sistema está capturando sua localização GPS em segundo plano. 
+                        <span style="color: #1976d2; font-weight: 600;">Você não precisa esperar</span> - pode preencher o formulário normalmente e avançar sem aguardar.
+                    </p>
+                </div>
+
+                <!-- Questão 1: Identificador interno e ID propriedade -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        1. Identificador Interno (Iniciais do Produtor)
+                    </label>
+                    <input type="text" 
+                           name="identificador_iniciais" 
+                           class="input-field" 
+                           placeholder="Ex: JPS"
+                           maxlength="10"
+                           required>
+                </div>
+
+                <div class="question-group">
+                    <label class="question-label required">
+                        ID da Propriedade (Sigater)
+                    </label>
+                    <input type="text" 
+                           name="id_propriedade_sigater" 
+                           class="input-field" 
+                           placeholder="Digite o código Sigater"
+                           required>
+                </div>
+
+                <!-- Questão 2: Município e Comunidade -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        2. Município
+                    </label>
+                    <select name="municipio" 
+                            class="input-field" 
+                            required>
+                        <option value="">Selecione o município</option>
+                        <option value="Alta Floresta d'Oeste">Alta Floresta d'Oeste</option>
+                        <option value="Alto Alegre dos Parecis">Alto Alegre dos Parecis</option>
+                        <option value="Alto Paraíso">Alto Paraíso</option>
+                        <option value="Alvorada d'Oeste">Alvorada d'Oeste</option>
+                        <option value="Ariquemes">Ariquemes</option>
+                        <option value="Buritis">Buritis</option>
+                        <option value="Cabixi">Cabixi</option>
+                        <option value="Cacaulândia">Cacaulândia</option>
+                        <option value="Cacoal">Cacoal</option>
+                        <option value="Campo Novo de Rondônia">Campo Novo de Rondônia</option>
+                        <option value="Candeias do Jamari">Candeias do Jamari</option>
+                        <option value="Castanheiras">Castanheiras</option>
+                        <option value="Cerejeiras">Cerejeiras</option>
+                        <option value="Chupinguaia">Chupinguaia</option>
+                        <option value="Colorado do Oeste">Colorado do Oeste</option>
+                        <option value="Corumbiara">Corumbiara</option>
+                        <option value="Costa Marques">Costa Marques</option>
+                        <option value="Cujubim">Cujubim</option>
+                        <option value="Espigão d'Oeste">Espigão d'Oeste</option>
+                        <option value="Governador Jorge Teixeira">Governador Jorge Teixeira</option>
+                        <option value="Guajará-Mirim">Guajará-Mirim</option>
+                        <option value="Itapuã do Oeste">Itapuã do Oeste</option>
+                        <option value="Jaru">Jaru</option>
+                        <option value="Ji-Paraná">Ji-Paraná</option>
+                        <option value="Machadinho d'Oeste">Machadinho d'Oeste</option>
+                        <option value="Ministro Andreazza">Ministro Andreazza</option>
+                        <option value="Mirante da Serra">Mirante da Serra</option>
+                        <option value="Monte Negro">Monte Negro</option>
+                        <option value="Nova Brasilândia d'Oeste">Nova Brasilândia d'Oeste</option>
+                        <option value="Nova Mamoré">Nova Mamoré</option>
+                        <option value="Nova União">Nova União</option>
+                        <option value="Novo Horizonte do Oeste">Novo Horizonte do Oeste</option>
+                        <option value="Ouro Preto do Oeste">Ouro Preto do Oeste</option>
+                        <option value="Parecis">Parecis</option>
+                        <option value="Pimenta Bueno">Pimenta Bueno</option>
+                        <option value="Pimenteiras do Oeste">Pimenteiras do Oeste</option>
+                        <option value="Porto Velho">Porto Velho</option>
+                        <option value="Presidente Médici">Presidente Médici</option>
+                        <option value="Primavera de Rondônia">Primavera de Rondônia</option>
+                        <option value="Rio Crespo">Rio Crespo</option>
+                        <option value="Rolim de Moura">Rolim de Moura</option>
+                        <option value="Santa Luzia d'Oeste">Santa Luzia d'Oeste</option>
+                        <option value="São Felipe d'Oeste">São Felipe d'Oeste</option>
+                        <option value="São Francisco do Guaporé">São Francisco do Guaporé</option>
+                        <option value="São Miguel do Guaporé">São Miguel do Guaporé</option>
+                        <option value="Seringueiras">Seringueiras</option>
+                        <option value="Teixeirópolis">Teixeirópolis</option>
+                        <option value="Theobroma">Theobroma</option>
+                        <option value="Urupá">Urupá</option>
+                        <option value="Vale do Anari">Vale do Anari</option>
+                        <option value="Vale do Paraíso">Vale do Paraíso</option>
+                        <option value="Vilhena">Vilhena</option>
+                    </select>
+                </div>
+
+                <div class="question-group">
+                    <label class="question-label required">
+                        Comunidade / Localidade
+                    </label>
+                    <input type="text" 
+                           name="comunidade_localidade" 
+                           class="input-field" 
+                           placeholder="Digite a comunidade ou localidade"
+                           required>
+                </div>
+
+                <!-- Questão 3: Atendimento Emater 2023-2025 -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        3. Recebeu atendimento da Emater-RO no período de 2023 a 2025?
+                    </label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="atendimento_emater" value="sim" required>
+                            <span>Sim</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="atendimento_emater" value="nao">
+                            <span>Não</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="atendimento_emater" value="ns">
+                            <span>NS (Não Sabe)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Questão 4: Consentimento para participar -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        4. Concorda em participar respondendo este questionário?
+                    </label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="consentimento" value="sim" required>
+                            <span>Sim</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="consentimento" value="nao">
+                            <span>Não</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="navigation-buttons">
+                    <button type="button" class="btn btn-primary" onclick="nextSection()">Próximo Módulo</button>
+                </div>
+            </section>
+
+            <!-- Módulo II: Perfil & Exposição ao Serviço -->
+            <section class="form-section" id="section-1">
+                <div class="section-header">
+                    <h3>Módulo II - Perfil & Exposição ao Serviço</h3>
+                    <p class="text-muted">Tempo estimado: 3-4 minutos</p>
+                </div>
+
+                <!-- Questão 5: Principal sistema produtivo -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        5. Principal sistema produtivo
+                    </label>
+                    <p class="question-description">Marque apenas 1 opção. Se houver dois sistemas relevantes, marque o predominante na renda.</p>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="sistema_produtivo" value="graos" required>
+                            <span>Grãos</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="sistema_produtivo" value="leite">
+                            <span>Leite</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="sistema_produtivo" value="bovino_corte">
+                            <span>Bovino de Corte</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="sistema_produtivo" value="piscicultura">
+                            <span>Piscicultura</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="sistema_produtivo" value="horticultura">
+                            <span>Horticultura</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="sistema_produtivo" value="fruticultura">
+                            <span>Fruticultura</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="sistema_produtivo" value="cafe">
+                            <span>Café</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="sistema_produtivo" value="cacau">
+                            <span>Cacau</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="sistema_produtivo" value="agrofloresta">
+                            <span>Agrofloresta / Extrativismo</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="sistema_produtivo" value="outro">
+                            <span>Outro (especificar)</span>
+                        </label>
+                    </div>
+                    <div class="conditional-field" id="sistema_produtivo_outro_field" style="display: none; margin-top: 15px;">
+                        <input type="text" 
+                               name="sistema_produtivo_outro_especificar" 
+                               class="input-field" 
+                               placeholder="Especifique qual sistema produtivo">
+                    </div>
+                </div>
+
+                <!-- Questão 6: Área produtiva -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        6. Área produtiva (em hectares ou alqueires)
+                    </label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="area_produtiva" value="menor_2" required>
+                            <span>Menor que 2</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="area_produtiva" value="2_5">
+                            <span>2 a 5</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="area_produtiva" value="5_10">
+                            <span>5,1 a 10</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="area_produtiva" value="10_20">
+                            <span>10,1 a 20</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="area_produtiva" value="maior_20">
+                            <span>Maior que 20</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="area_produtiva" value="nao_sabe">
+                            <span>Não sabe</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Questão 7: Tempo de atendimento -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        7. Tempo de atendimento pela Emater-RO
+                    </label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="tempo_atendimento" value="menor_1" required>
+                            <span>Menos de 1 ano</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="tempo_atendimento" value="1_2">
+                            <span>1 a 2 anos</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="tempo_atendimento" value="3_5">
+                            <span>3 a 5 anos</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="tempo_atendimento" value="maior_5">
+                            <span>Mais de 5 anos</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="tempo_atendimento" value="nao_sabe">
+                            <span>Não sabe</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Questão 8: Organização coletiva -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        8. Participa de organização coletiva?
+                    </label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="organizacao_coletiva" value="cooperativa" required>
+                            <span>Cooperativa</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="organizacao_coletiva" value="associacao">
+                            <span>Associação</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="organizacao_coletiva" value="grupo_informal">
+                            <span>Grupo informal (inclui grupos de WhatsApp de venda/produção)</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="organizacao_coletiva" value="nao">
+                            <span>Não</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="organizacao_coletiva" value="nao_sabe">
+                            <span>Não sabe</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Questão 9: Públicos prioritários (múltipla escolha) -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        9. Públicos prioritários (marque todos que se aplicam)
+                    </label>
+                    <p class="question-description">Selecione todas as opções que correspondem ao perfil do produtor.</p>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="publicos_prioritarios" value="mulher">
+                            <span>Mulher responsável pela produção/gestão</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="publicos_prioritarios" value="jovem">
+                            <span>Jovem atuante (menor de 29 anos)</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="publicos_prioritarios" value="assentado">
+                            <span>Assentado(a) de reforma agrária</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="publicos_prioritarios" value="tradicional">
+                            <span>Povo indígena / Comunidade tradicional / Quilombola</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="publicos_prioritarios" value="area_isolada">
+                            <span>Reside em área isolada/difícil acesso</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="publicos_prioritarios" value="nenhum">
+                            <span>Nenhum</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="publicos_prioritarios" value="ns">
+                            <span>Não sabe (NS)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Questão 10: Canais de comercialização (múltipla escolha) -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        10. Canais de comercialização atuais (marque todos que utiliza)
+                    </label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="canais_comercializacao" value="autoconsumo">
+                            <span>Autoconsumo</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="canais_comercializacao" value="feira">
+                            <span>Feira local/municipal</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="canais_comercializacao" value="paa">
+                            <span>PAA (Programa de Aquisição de Alimentos)</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="canais_comercializacao" value="pnae">
+                            <span>PNAE (Programa Nacional de Alimentação Escolar)</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="canais_comercializacao" value="peaa">
+                            <span>PEAA (Programa Estadual de Aquisição de Alimentos)</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="canais_comercializacao" value="agroindustria">
+                            <span>Venda a agroindústria</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="canais_comercializacao" value="centrais">
+                            <span>Centrais/atacarejo</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="canais_comercializacao" value="atravessador">
+                            <span>Atravessador/intermediário</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="canais_comercializacao" value="venda_direta">
+                            <span>Venda direta ao consumidor</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="canais_comercializacao" value="outros">
+                            <span>Outros (especificar)</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="canais_comercializacao" value="nao_sabe">
+                            <span>Não sabe</span>
+                        </label>
+                    </div>
+                    <div class="conditional-field" id="canais_comercializacao_outros_field" style="display: none; margin-top: 15px;">
+                        <input type="text" 
+                               name="canais_comercializacao_outros_especificar" 
+                               class="input-field" 
+                               placeholder="Especifique outros canais de comercialização">
+                    </div>
+                </div>
+
+                <!-- Questão 11: Documentação produtiva (múltipla escolha) -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        11. Documentação produtiva/comercial (marque todos que possui)
+                    </label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="documentacao" value="caf_dap">
+                            <span>CAF/DAP (Cadastro da Agricultura Familiar)</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="documentacao" value="nota_fiscal">
+                            <span>Nota fiscal de produtor</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="documentacao" value="rotulo">
+                            <span>Rótulo formal</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="documentacao" value="inspecao">
+                            <span>Inspeção (SIM/SIE/SIF)</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="documentacao" value="nenhum">
+                            <span>Nenhum</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="documentacao" value="nao_sabe">
+                            <span>Não sabe</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Questão 12: Mudanças percebidas (últimos 12 meses) -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        12. Mudanças percebidas nos últimos 12 meses
+                    </label>
+                    
+                    <div style="margin-bottom: 25px;">
+                        <p style="font-weight: 600; margin-bottom: 10px;">Produção:</p>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="mudanca_producao" value="aumentou" required>
+                                <span>Aumentou</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="mudanca_producao" value="manteve">
+                                <span>Manteve</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="mudanca_producao" value="diminuiu">
+                                <span>Diminuiu</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="mudanca_producao" value="ns">
+                                <span>Não sabe (NS)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 25px;">
+                        <p style="font-weight: 600; margin-bottom: 10px;">Qualidade:</p>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="mudanca_qualidade" value="aumentou" required>
+                                <span>Aumentou</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="mudanca_qualidade" value="manteve">
+                                <span>Manteve</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="mudanca_qualidade" value="diminuiu">
+                                <span>Diminuiu</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="mudanca_qualidade" value="ns">
+                                <span>Não sabe (NS)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p style="font-weight: 600; margin-bottom: 10px;">Vendas/Receita:</p>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="mudanca_vendas" value="aumentou" required>
+                                <span>Aumentou</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="mudanca_vendas" value="manteve">
+                                <span>Manteve</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="mudanca_vendas" value="diminuiu">
+                                <span>Diminuiu</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="mudanca_vendas" value="ns">
+                                <span>Não sabe (NS)</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="navigation-buttons">
+                    <button type="button" class="btn btn-secondary" onclick="previousSection()">Anterior</button>
+                    <button type="button" class="btn btn-primary" onclick="nextSection()">Próximo Módulo</button>
+                </div>
+            </section>
+
+            <!-- Módulo A: EFETIVIDADE -->
+            <section class="form-section" id="section-2">
+                <div class="section-header">
+                    <h3>Módulo A - EFETIVIDADE</h3>
+                    <p class="text-muted">Tempo estimado: 5-6 minutos</p>
+                </div>
+
+                <!-- Questão A1: Adoção de prática sustentável -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        A1. Após o atendimento da Emater-RO (2023–2025), adotou alguma prática sustentável?
+                    </label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="a1_pratica_sustentavel" value="sim" required onchange="handleA1Change()">
+                            <span>Sim</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="a1_pratica_sustentavel" value="nao" onchange="handleA1Change()">
+                            <span>Não</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="a1_pratica_sustentavel" value="nao_sabe" onchange="handleA1Change()">
+                            <span>Não sabe</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Questões A2-A4: Aparecem se A1 = Sim -->
+                <div id="a1_sim_group" style="display: none;">
+                    <!-- Questão A2: Quais práticas -->
+                    <div class="question-group">
+                        <label class="question-label">
+                            A2. Quais práticas adotou? (marque todas que se aplicam)
+                        </label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="a2_praticas" value="correcao_solo">
+                                <span>Correção de solo/MPB (Manejo de Pastagens por Boas Práticas)</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="a2_praticas" value="manejo_pastagem">
+                                <span>Manejo de pastagem</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="a2_praticas" value="ilpf_saf">
+                                <span>ILPF/SAF (Integração Lavoura-Pecuária-Floresta / Sistema Agroflorestal)</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="a2_praticas" value="adubacao_organica">
+                                <span>Adubação orgânica/composto</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="a2_praticas" value="manejo_pragas">
+                                <span>Manejo integrado de pragas</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="a2_praticas" value="conservacao">
+                                <span>Conservação de solo/água</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="a2_praticas" value="bem_estar_animal">
+                                <span>Bem-estar animal</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="a2_praticas" value="outra" onchange="handleA2OutraChange()">
+                                <span>Outra (especificar)</span>
+                            </label>
+                        </div>
+                        <div class="conditional-field" id="a2_praticas_outra_field" style="display: none; margin-top: 15px;">
+                            <input type="text" 
+                                   name="a2_praticas_outra_especificar" 
+                                   class="input-field" 
+                                   placeholder="Especifique qual prática">
+                        </div>
+                    </div>
+
+                    <!-- Questão A3: Ano de início -->
+                    <div class="question-group">
+                        <label class="question-label">
+                            A3. Ano de início da principal prática
+                        </label>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="a3_ano_inicio" value="2023">
+                                <span>2023</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="a3_ano_inicio" value="2024">
+                                <span>2024</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="a3_ano_inicio" value="2025">
+                                <span>2025</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="a3_ano_inicio" value="nao_sabe">
+                                <span>Não sabe</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Questão A4: Contribuição da Emater (Likert) -->
+                    <div class="question-group">
+                        <label class="question-label">
+                            A4. Qual foi a contribuição da Emater-RO para a adoção da prática?
+                        </label>
+                        <p class="question-description">Escala de 1 (nada) a 5 (muito)</p>
+                        <div class="likert-scale">
+                            <label class="likert-label">
+                                <input type="radio" name="a4_contribuicao_emater" value="1">
+                                <span class="likert-number">1</span>
+                                <span class="likert-text">Nada</span>
+                            </label>
+                            <label class="likert-label">
+                                <input type="radio" name="a4_contribuicao_emater" value="2">
+                                <span class="likert-number">2</span>
+                                <span class="likert-text">Pouco</span>
+                            </label>
+                            <label class="likert-label">
+                                <input type="radio" name="a4_contribuicao_emater" value="3">
+                                <span class="likert-number">3</span>
+                                <span class="likert-text">Regular</span>
+                            </label>
+                            <label class="likert-label">
+                                <input type="radio" name="a4_contribuicao_emater" value="4">
+                                <span class="likert-number">4</span>
+                                <span class="likert-text">Muito</span>
+                            </label>
+                            <label class="likert-label">
+                                <input type="radio" name="a4_contribuicao_emater" value="5">
+                                <span class="likert-number">5</span>
+                                <span class="likert-text">Extremamente</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Questão A5: Motivo de não adoção (aparece se A1 = Não) -->
+                <div id="a1_nao_group" style="display: none;">
+                    <div class="question-group">
+                        <label class="question-label">
+                            A5. Principal motivo de não ter adotado prática sustentável
+                        </label>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="a5_motivo_nao_adocao" value="custo">
+                                <span>Custo/financiamento</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="a5_motivo_nao_adocao" value="risco">
+                                <span>Risco percebido</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="a5_motivo_nao_adocao" value="mao_obra">
+                                <span>Falta de mão-de-obra</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="a5_motivo_nao_adocao" value="recomendacao">
+                                <span>Recomendação não adequada</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="a5_motivo_nao_adocao" value="insumos">
+                                <span>Falta de insumos</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="a5_motivo_nao_adocao" value="outro" onchange="handleA5OutroChange()">
+                                <span>Outro (especificar)</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="a5_motivo_nao_adocao" value="nao_sabe">
+                                <span>Não sabe</span>
+                            </label>
+                        </div>
+                        <div class="conditional-field" id="a5_motivo_outro_field" style="display: none; margin-top: 15px;">
+                            <input type="text" 
+                                   name="a5_motivo_nao_adocao_outro_especificar" 
+                                   class="input-field" 
+                                   placeholder="Especifique o motivo">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Questão A6: Produtividade -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        A6. Produtividade da principal atividade
+                    </label>
+                    <p class="question-description">Compare a produtividade antes do 1º atendimento (2023-2025) com a atual</p>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <p style="font-weight: 600; margin-bottom: 10px;">Antes do atendimento:</p>
+                        <input type="text" 
+                               name="a6_produtividade_antes" 
+                               class="input-field" 
+                               placeholder="Ex: 100 sacas/hectare, 10 litros/dia"
+                               style="margin-bottom: 10px;">
+                        <label class="checkbox-label" style="display: inline-flex; width: auto;">
+                            <input type="checkbox" name="a6_produtividade_antes_ns" value="sim" onchange="handleA6AntesNS()">
+                            <span>Não sabe</span>
+                        </label>
+                    </div>
+
+                    <div>
+                        <p style="font-weight: 600; margin-bottom: 10px;">Atual:</p>
+                        <input type="text" 
+                               name="a6_produtividade_atual" 
+                               class="input-field" 
+                               placeholder="Ex: 150 sacas/hectare, 15 litros/dia"
+                               style="margin-bottom: 10px;">
+                        <label class="checkbox-label" style="display: inline-flex; width: auto;">
+                            <input type="checkbox" name="a6_produtividade_atual_ns" value="sim" onchange="handleA6AtualNS()">
+                            <span>Não sabe</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Questão A7: Renda agropecuária -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        A7. Renda agropecuária do domicílio (faixas mensais)
+                    </label>
+                    
+                    <div style="margin-bottom: 25px;">
+                        <p style="font-weight: 600; margin-bottom: 10px;">Antes do atendimento:</p>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="a7_renda_antes" value="ate_1000" required>
+                                <span>Até R$ 1.000</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="a7_renda_antes" value="1001_2000">
+                                <span>R$ 1.001 a R$ 2.000</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="a7_renda_antes" value="2001_3500">
+                                <span>R$ 2.001 a R$ 3.500</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="a7_renda_antes" value="3501_5000">
+                                <span>R$ 3.501 a R$ 5.000</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="a7_renda_antes" value="maior_5000">
+                                <span>Maior que R$ 5.000</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="a7_renda_antes" value="ns">
+                                <span>Não sabe (NS)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p style="font-weight: 600; margin-bottom: 10px;">Atual:</p>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="a7_renda_atual" value="ate_1000" required>
+                                <span>Até R$ 1.000</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="a7_renda_atual" value="1001_2000">
+                                <span>R$ 1.001 a R$ 2.000</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="a7_renda_atual" value="2001_3500">
+                                <span>R$ 2.001 a R$ 3.500</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="a7_renda_atual" value="3501_5000">
+                                <span>R$ 3.501 a R$ 5.000</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="a7_renda_atual" value="maior_5000">
+                                <span>Maior que R$ 5.000</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="a7_renda_atual" value="ns">
+                                <span>Não sabe (NS)</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Questão A8: Condições de trabalho (Likert) -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        A8. As condições de trabalho (jornada/segurança/esforço) melhoraram?
+                    </label>
+                    <p class="question-description">Escala de 1 (não melhorou nada) a 5 (melhorou muito)</p>
+                    <div class="likert-scale">
+                        <label class="likert-label">
+                            <input type="radio" name="a8_condicoes_trabalho" value="1" required>
+                            <span class="likert-number">1</span>
+                            <span class="likert-text">Nada</span>
+                        </label>
+                        <label class="likert-label">
+                            <input type="radio" name="a8_condicoes_trabalho" value="2">
+                            <span class="likert-number">2</span>
+                            <span class="likert-text">Pouco</span>
+                        </label>
+                        <label class="likert-label">
+                            <input type="radio" name="a8_condicoes_trabalho" value="3">
+                            <span class="likert-number">3</span>
+                            <span class="likert-text">Regular</span>
+                        </label>
+                        <label class="likert-label">
+                            <input type="radio" name="a8_condicoes_trabalho" value="4">
+                            <span class="likert-number">4</span>
+                            <span class="likert-text">Muito</span>
+                        </label>
+                        <label class="likert-label">
+                            <input type="radio" name="a8_condicoes_trabalho" value="5">
+                            <span class="likert-number">5</span>
+                            <span class="likert-text">Extremamente</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Questão A9: Atribui mudanças à Emater (Likert) -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        A9. Atribui parte dessas mudanças à Emater-RO?
+                    </label>
+                    <p class="question-description">Escala de 1 (nada) a 5 (totalmente)</p>
+                    <div class="likert-scale">
+                        <label class="likert-label">
+                            <input type="radio" name="a9_atribui_emater" value="1" required>
+                            <span class="likert-number">1</span>
+                            <span class="likert-text">Nada</span>
+                        </label>
+                        <label class="likert-label">
+                            <input type="radio" name="a9_atribui_emater" value="2">
+                            <span class="likert-number">2</span>
+                            <span class="likert-text">Pouco</span>
+                        </label>
+                        <label class="likert-label">
+                            <input type="radio" name="a9_atribui_emater" value="3">
+                            <span class="likert-number">3</span>
+                            <span class="likert-text">Regular</span>
+                        </label>
+                        <label class="likert-label">
+                            <input type="radio" name="a9_atribui_emater" value="4">
+                            <span class="likert-number">4</span>
+                            <span class="likert-text">Muito</span>
+                        </label>
+                        <label class="likert-label">
+                            <input type="radio" name="a9_atribui_emater" value="5">
+                            <span class="likert-number">5</span>
+                            <span class="likert-text">Totalmente</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Questão A10: Redução de perdas -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        A10. Houve redução de perdas após orientações técnicas?
+                    </label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="a10_reducao_perdas" value="sim" required onchange="handleA10Change()">
+                            <span>Sim</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="a10_reducao_perdas" value="nao" onchange="handleA10Change()">
+                            <span>Não</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="a10_reducao_perdas" value="nao_sabe" onchange="handleA10Change()">
+                            <span>Não sabe</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- A10.1: Estimativa de redução (aparece se A10 = Sim) -->
+                <div id="a10_sim_group" style="display: none;">
+                    <div class="question-group">
+                        <label class="question-label">
+                            Estimativa de redução de perdas
+                        </label>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="a10_estimativa_reducao" value="ate_10">
+                                <span>Até 10%</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="a10_estimativa_reducao" value="11_25">
+                                <span>11% a 25%</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="a10_estimativa_reducao" value="26_50">
+                                <span>26% a 50%</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="a10_estimativa_reducao" value="maior_50">
+                                <span>Maior que 50%</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="a10_estimativa_reducao" value="ns">
+                                <span>Não sabe (NS)</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Questão A11: Agregação de valor -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        A11. Implementou agregação de valor após orientação da Emater?
+                    </label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="a11_agregacao_valor" value="sim" required onchange="handleA11Change()">
+                            <span>Sim</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="a11_agregacao_valor" value="nao" onchange="handleA11Change()">
+                            <span>Não</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="a11_agregacao_valor" value="nao_sabe" onchange="handleA11Change()">
+                            <span>Não sabe</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- A11.1-A12: Quais agregações e efeito no preço (aparecem se A11 = Sim) -->
+                <div id="a11_sim_group" style="display: none;">
+                    <div class="question-group">
+                        <label class="question-label">
+                            Quais formas de agregação de valor? (marque todas)
+                        </label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="a11_tipos_agregacao" value="certificacao">
+                                <span>Certificação (orgânico/IG etc.)</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="a11_tipos_agregacao" value="rotulagem">
+                                <span>Rotulagem</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="a11_tipos_agregacao" value="processamento">
+                                <span>Processamento/beneficiamento</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="a11_tipos_agregacao" value="embalagem">
+                                <span>Embalagem</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="a11_tipos_agregacao" value="fomento" onchange="handleA11FomentoChange()">
+                                <span>Acesso a linha de fomento (especificar)</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="a11_tipos_agregacao" value="outra" onchange="handleA11OutraChange()">
+                                <span>Outra (especificar)</span>
+                            </label>
+                        </div>
+                        <div class="conditional-field" id="a11_fomento_field" style="display: none; margin-top: 15px;">
+                            <input type="text" 
+                                   name="a11_fomento_especificar" 
+                                   class="input-field" 
+                                   placeholder="Cite a linha de fomento">
+                        </div>
+                        <div class="conditional-field" id="a11_outra_field" style="display: none; margin-top: 15px;">
+                            <input type="text" 
+                                   name="a11_outra_especificar" 
+                                   class="input-field" 
+                                   placeholder="Especifique qual agregação">
+                        </div>
+                    </div>
+
+                    <!-- Questão A12: Efeito no preço -->
+                    <div class="question-group">
+                        <label class="question-label">
+                            A12. Efeito no preço (% aproximado de aumento)
+                        </label>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="a12_efeito_preco" value="0">
+                                <span>0% (sem aumento)</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="a12_efeito_preco" value="ate_10">
+                                <span>Até 10%</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="a12_efeito_preco" value="11_25">
+                                <span>11% a 25%</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="a12_efeito_preco" value="26_50">
+                                <span>26% a 50%</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="a12_efeito_preco" value="maior_50">
+                                <span>Maior que 50%</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="a12_efeito_preco" value="nao_sabe">
+                                <span>Não sabe</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Questão A13: Inserção em mercados -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        A13. Inserção em mercados com apoio da Emater (marque todos)
+                    </label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="a13_insercao_mercados" value="paa">
+                            <span>PAA</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="a13_insercao_mercados" value="pnae">
+                            <span>PNAE</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="a13_insercao_mercados" value="peaa">
+                            <span>PEAA</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="a13_insercao_mercados" value="feira">
+                            <span>Feira organizada</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="a13_insercao_mercados" value="cooperativa">
+                            <span>Cooperativa/Associação</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="a13_insercao_mercados" value="agroindustria">
+                            <span>Agroindústria/privado indicado</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="a13_insercao_mercados" value="nao">
+                            <span>Não</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="a13_insercao_mercados" value="ns">
+                            <span>Não sabe (NS)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Questão A14: Principais dificuldades -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        A14. Principais dificuldades enfrentadas (marque até 3)
+                    </label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="a14_dificuldades" value="credito" onchange="limitCheckboxes('a14_dificuldades', 3)">
+                            <span>Crédito/financiamento</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="a14_dificuldades" value="sanitarias" onchange="limitCheckboxes('a14_dificuldades', 3)">
+                            <span>Exigências sanitárias/documentos</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="a14_dificuldades" value="logistica" onchange="limitCheckboxes('a14_dificuldades', 3)">
+                            <span>Logística/transporte</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="a14_dificuldades" value="insumos" onchange="limitCheckboxes('a14_dificuldades', 3)">
+                            <span>Insumos caros</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="a14_dificuldades" value="organizacao" onchange="limitCheckboxes('a14_dificuldades', 3)">
+                            <span>Organização coletiva frágil</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="a14_dificuldades" value="informacao" onchange="limitCheckboxes('a14_dificuldades', 3)">
+                            <span>Falta de informação de mercado</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="a14_dificuldades" value="assistencia" onchange="limitCheckboxes('a14_dificuldades', 3)">
+                            <span>Assistência insuficiente</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="a14_dificuldades" value="outra" onchange="limitCheckboxes('a14_dificuldades', 3); handleA14OutraChange()">
+                            <span>Outra (especificar)</span>
+                        </label>
+                    </div>
+                    <div class="conditional-field" id="a14_outra_field" style="display: none; margin-top: 15px;">
+                        <input type="text" 
+                               name="a14_dificuldade_outra_especificar" 
+                               class="input-field" 
+                               placeholder="Especifique qual dificuldade">
+                    </div>
+                    <p class="text-muted" style="margin-top: 10px;">Máximo de 3 opções</p>
+                </div>
+
+                <!-- Questão A15: Satisfação geral (Likert) -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        A15. Satisfação geral com o atendimento da Emater-RO
+                    </label>
+                    <p class="question-description">Escala de 1 (muito insatisfeito) a 5 (muito satisfeito)</p>
+                    <div class="likert-scale">
+                        <label class="likert-label">
+                            <input type="radio" name="a15_satisfacao_geral" value="1" required>
+                            <span class="likert-number">1</span>
+                            <span class="likert-text">Muito insatisfeito</span>
+                        </label>
+                        <label class="likert-label">
+                            <input type="radio" name="a15_satisfacao_geral" value="2">
+                            <span class="likert-number">2</span>
+                            <span class="likert-text">Insatisfeito</span>
+                        </label>
+                        <label class="likert-label">
+                            <input type="radio" name="a15_satisfacao_geral" value="3">
+                            <span class="likert-number">3</span>
+                            <span class="likert-text">Neutro</span>
+                        </label>
+                        <label class="likert-label">
+                            <input type="radio" name="a15_satisfacao_geral" value="4">
+                            <span class="likert-number">4</span>
+                            <span class="likert-text">Satisfeito</span>
+                        </label>
+                        <label class="likert-label">
+                            <input type="radio" name="a15_satisfacao_geral" value="5">
+                            <span class="likert-number">5</span>
+                            <span class="likert-text">Muito satisfeito</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="navigation-buttons">
+                    <button type="button" class="btn btn-secondary" onclick="previousSection()">Anterior</button>
+                    <button type="button" class="btn btn-primary" onclick="nextSection()">Próximo Módulo</button>
+                </div>
+            </section>
+
+            <!-- Módulo B: ALCANCE (Condicional - baseado em Q9) -->
+            <section class="form-section" id="section-3">
+                <div class="section-header">
+                    <h3>Módulo B - ALCANCE</h3>
+                    <p class="text-muted">Tempo estimado: 3-4 minutos</p>
+                </div>
+
+                <div class="info-box">
+                    <p><strong>Este módulo é aplicado para públicos prioritários.</strong></p>
+                    <p>As perguntas a seguir são sobre o acesso e qualidade dos serviços prestados pela Emater-RO.</p>
+                </div>
+
+                <!-- Questão B1: Ações específicas para público prioritário -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        B1. Recebeu ações específicas por ser público prioritário?
+                    </label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="b1_acoes_especificas" value="sim" required onchange="handleB1Change()">
+                            <span>Sim</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="b1_acoes_especificas" value="nao" onchange="handleB1Change()">
+                            <span>Não</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="b1_acoes_especificas" value="na" onchange="handleB1Change()">
+                            <span>Não se aplica (NA)</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="b1_acoes_especificas" value="nao_sabe" onchange="handleB1Change()">
+                            <span>Não sabe</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- B1.1: Temas das ações (aparece se B1 = Sim) -->
+                <div id="b1_sim_group" style="display: none;">
+                    <div class="question-group">
+                        <label class="question-label">
+                            Temas das ações recebidas (marque todos que se aplicam)
+                        </label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="b1_temas" value="tecnicas_produtivas">
+                                <span>Técnicas produtivas</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="b1_temas" value="acesso_mercados">
+                                <span>Acesso a mercados</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="b1_temas" value="regularizacao">
+                                <span>Regularização/Ambiental</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="b1_temas" value="credito">
+                                <span>Crédito</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="b1_temas" value="organizacao">
+                                <span>Organização coletiva</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="b1_temas" value="seguranca_alimentar">
+                                <span>Segurança alimentar</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="b1_temas" value="outros" onchange="handleB1OutrosChange()">
+                                <span>Outros (especificar)</span>
+                            </label>
+                        </div>
+                        <div class="conditional-field" id="b1_temas_outros_field" style="display: none; margin-top: 15px;">
+                            <input type="text" 
+                                   name="b1_temas_outros_especificar" 
+                                   class="input-field" 
+                                   placeholder="Especifique outros temas">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Questão B2: Frequência de atendimento -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        B2. Frequência de atendimento (período 2024–2025)
+                    </label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="b2_frequencia" value="nenhuma" required>
+                            <span>Nenhuma</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="b2_frequencia" value="1_2">
+                            <span>1 a 2 vezes por ano</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="b2_frequencia" value="3_5">
+                            <span>3 a 5 vezes por ano</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="b2_frequencia" value="mais_5">
+                            <span>Mais de 5 vezes por ano</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="b2_frequencia" value="nao_sabe">
+                            <span>Não sabe</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Questão B3: Continuidade das ações (Likert) -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        B3. Como avalia a continuidade das ações específicas?
+                    </label>
+                    <p class="question-description">Escala de 1 (muito irregular) a 5 (muito contínua)</p>
+                    <div class="likert-scale">
+                        <label class="likert-label">
+                            <input type="radio" name="b3_continuidade" value="1" required>
+                            <span class="likert-number">1</span>
+                            <span class="likert-text">Muito irregular</span>
+                        </label>
+                        <label class="likert-label">
+                            <input type="radio" name="b3_continuidade" value="2">
+                            <span class="likert-number">2</span>
+                            <span class="likert-text">Irregular</span>
+                        </label>
+                        <label class="likert-label">
+                            <input type="radio" name="b3_continuidade" value="3">
+                            <span class="likert-number">3</span>
+                            <span class="likert-text">Regular</span>
+                        </label>
+                        <label class="likert-label">
+                            <input type="radio" name="b3_continuidade" value="4">
+                            <span class="likert-number">4</span>
+                            <span class="likert-text">Contínua</span>
+                        </label>
+                        <label class="likert-label">
+                            <input type="radio" name="b3_continuidade" value="5">
+                            <span class="likert-number">5</span>
+                            <span class="likert-text">Muito contínua</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Questão B4: Aderência às necessidades (Likert) -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        B4. Como avalia a aderência das ações às suas necessidades?
+                    </label>
+                    <p class="question-description">Escala de 1 (não atende) a 5 (atende totalmente)</p>
+                    <div class="likert-scale">
+                        <label class="likert-label">
+                            <input type="radio" name="b4_aderencia" value="1" required>
+                            <span class="likert-number">1</span>
+                            <span class="likert-text">Não atende</span>
+                        </label>
+                        <label class="likert-label">
+                            <input type="radio" name="b4_aderencia" value="2">
+                            <span class="likert-number">2</span>
+                            <span class="likert-text">Atende pouco</span>
+                        </label>
+                        <label class="likert-label">
+                            <input type="radio" name="b4_aderencia" value="3">
+                            <span class="likert-number">3</span>
+                            <span class="likert-text">Atende parcialmente</span>
+                        </label>
+                        <label class="likert-label">
+                            <input type="radio" name="b4_aderencia" value="4">
+                            <span class="likert-number">4</span>
+                            <span class="likert-text">Atende bem</span>
+                        </label>
+                        <label class="likert-label">
+                            <input type="radio" name="b4_aderencia" value="5">
+                            <span class="likert-number">5</span>
+                            <span class="likert-text">Atende totalmente</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Questão B5: Tempo de deslocamento -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        B5. Tempo de deslocamento até a unidade da Emater
+                    </label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="b5_deslocamento" value="ate_30" required>
+                            <span>Até 30 minutos</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="b5_deslocamento" value="31_60">
+                            <span>31 a 60 minutos</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="b5_deslocamento" value="61_120">
+                            <span>61 a 120 minutos (1 a 2 horas)</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="b5_deslocamento" value="mais_120">
+                            <span>Mais de 120 minutos (mais de 2 horas)</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="b5_deslocamento" value="nao_sabe">
+                            <span>Não sabe</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Questão B6: Tempo de espera -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        B6. Tempo de espera para atendimento
+                    </label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="b6_espera" value="imediato" required>
+                            <span>Imediato</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="b6_espera" value="ate_7">
+                            <span>Até 7 dias</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="b6_espera" value="8_30">
+                            <span>8 a 30 dias</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="b6_espera" value="mais_30">
+                            <span>Mais de 30 dias</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="b6_espera" value="nao_sabe">
+                            <span>Não sabe</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Questão B7: Suficiência da equipe (Likert) -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        B7. Percepção de suficiência da equipe local
+                    </label>
+                    <p class="question-description">Escala de 1 (muito insuficiente) a 5 (totalmente suficiente)</p>
+                    <div class="likert-scale">
+                        <label class="likert-label">
+                            <input type="radio" name="b7_suficiencia_equipe" value="1" required>
+                            <span class="likert-number">1</span>
+                            <span class="likert-text">Muito insuficiente</span>
+                        </label>
+                        <label class="likert-label">
+                            <input type="radio" name="b7_suficiencia_equipe" value="2">
+                            <span class="likert-number">2</span>
+                            <span class="likert-text">Insuficiente</span>
+                        </label>
+                        <label class="likert-label">
+                            <input type="radio" name="b7_suficiencia_equipe" value="3">
+                            <span class="likert-number">3</span>
+                            <span class="likert-text">Adequada</span>
+                        </label>
+                        <label class="likert-label">
+                            <input type="radio" name="b7_suficiencia_equipe" value="4">
+                            <span class="likert-number">4</span>
+                            <span class="likert-text">Suficiente</span>
+                        </label>
+                        <label class="likert-label">
+                            <input type="radio" name="b7_suficiencia_equipe" value="5">
+                            <span class="likert-number">5</span>
+                            <span class="likert-text">Totalmente suficiente</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Questão B8: Comparação com áreas próximas -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        B8. Em comparação com áreas próximas, o atendimento da Emater é:
+                    </label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="b8_comparacao" value="melhor" required>
+                            <span>Melhor</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="b8_comparacao" value="igual">
+                            <span>Igual</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="b8_comparacao" value="pior">
+                            <span>Pior</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="b8_comparacao" value="nao_sabe">
+                            <span>Não sabe</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Questão B9: Barreiras de acesso -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        B9. Barreiras de acesso aos serviços (marque até 3)
+                    </label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="b9_barreiras" value="distancia" onchange="limitCheckboxes('b9_barreiras', 3)">
+                            <span>Distância/transporte</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="b9_barreiras" value="horario" onchange="limitCheckboxes('b9_barreiras', 3)">
+                            <span>Horário/agenda</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="b9_barreiras" value="falta_equipe" onchange="limitCheckboxes('b9_barreiras', 3)">
+                            <span>Falta de equipe</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="b9_barreiras" value="comunicacao" onchange="limitCheckboxes('b9_barreiras', 3)">
+                            <span>Comunicação/idioma</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="b9_barreiras" value="prioridade" onchange="limitCheckboxes('b9_barreiras', 3)">
+                            <span>Prioridade dada a outros públicos</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="b9_barreiras" value="outra" onchange="limitCheckboxes('b9_barreiras', 3); handleB9OutraChange()">
+                            <span>Outra (especificar)</span>
+                        </label>
+                    </div>
+                    <div class="conditional-field" id="b9_barreiras_outra_field" style="display: none; margin-top: 15px;">
+                        <input type="text" 
+                               name="b9_barreiras_outra_especificar" 
+                               class="input-field" 
+                               placeholder="Especifique qual barreira">
+                    </div>
+                    <p class="text-muted" style="margin-top: 10px;">Máximo de 3 opções</p>
+                </div>
+
+                <div class="navigation-buttons">
+                    <button type="button" class="btn btn-secondary" onclick="previousSection()">Anterior</button>
+                    <button type="button" class="btn btn-primary" onclick="nextSection()">Próximo Módulo</button>
+                </div>
+            </section>
+
+            <!-- Módulo C: ARTICULAÇÃO -->
+            <section class="form-section" id="section-4">
+                <div class="section-header">
+                    <h3>Módulo C - ARTICULAÇÃO</h3>
+                    <p class="text-muted">Tempo estimado: 3-4 minutos</p>
+                </div>
+
+                <div class="info-box">
+                    <p><strong>Este módulo avalia a atuação da Emater como ponte entre você e outros órgãos/instituições.</strong></p>
+                    <p>As perguntas referem-se ao período 2023-2025.</p>
+                </div>
+
+                <!-- Questão C1: Serviços buscados com apoio da Emater -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        C1. Com apoio da Emater, você buscou (2023–2025): (marque todos que se aplicam)
+                    </label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="c1_servicos_buscados" value="credito" onchange="handleC1Change()">
+                            <span>Crédito (PRONAF etc.)</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="c1_servicos_buscados" value="regularizacao" onchange="handleC1Change()">
+                            <span>Regularização (CAR/licenciamento/fundiária)</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="c1_servicos_buscados" value="sanidade" onchange="handleC1Change()">
+                            <span>Sanidade (animal/vegetal)</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="c1_servicos_buscados" value="inovacao" onchange="handleC1Change()">
+                            <span>Inovação/assistência tecnológica</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="c1_servicos_buscados" value="mercados" onchange="handleC1Change()">
+                            <span>Acesso a mercados (PAA/PNAE/privados)</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="c1_servicos_buscados" value="gestao" onchange="handleC1Change()">
+                            <span>Gestão de negócios e conhecimento de mercado</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="c1_servicos_buscados" value="nenhum" onchange="handleC1NenhumChange()">
+                            <span>Nenhum</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="c1_servicos_buscados" value="outros" onchange="handleC1Change(); handleC1OutrosChange()">
+                            <span>Outros (especificar)</span>
+                        </label>
+                    </div>
+                    <div class="conditional-field" id="c1_outros_field" style="display: none; margin-top: 15px;">
+                        <input type="text" 
+                               name="c1_servicos_outros_especificar" 
+                               class="input-field" 
+                               placeholder="Especifique outros serviços buscados">
+                    </div>
+                </div>
+
+                <!-- Questões C2-C13: Aparecem se C1 != apenas "Nenhum" -->
+                <div id="c1_detalhes_group" style="display: none;">
+                    
+                    <!-- Questão C2: Encaminhamento formal -->
+                    <div class="question-group">
+                        <label class="question-label">
+                            C2. Houve encaminhamento formal (guia, ofício, sistema, contato direto)?
+                        </label>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="c2_encaminhamento_formal" value="sim">
+                                <span>Sim</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="c2_encaminhamento_formal" value="nao">
+                                <span>Não</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="c2_encaminhamento_formal" value="na_ns">
+                                <span>Não se aplica / Não sabe</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Questão C3: Emater intermediou/agendou -->
+                    <div class="question-group">
+                        <label class="question-label">
+                            C3. A Emater intermediou ou agendou atendimentos com outros órgãos?
+                        </label>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="c3_intermediacao" value="sim">
+                                <span>Sim</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="c3_intermediacao" value="nao">
+                                <span>Não</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="c3_intermediacao" value="na_ns">
+                                <span>Não se aplica / Não sabe</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Questão C4: Acompanhamento (Likert) -->
+                    <div class="question-group">
+                        <label class="question-label required">
+                            C4. A Emater acompanhou o andamento (status/pendências)?
+                        </label>
+                        <p class="question-description">Escala de 1 (nunca acompanhou) a 5 (acompanhou sempre)</p>
+                        <div class="likert-scale">
+                            <label class="likert-label">
+                                <input type="radio" name="c4_acompanhamento" value="1" required>
+                                <span class="likert-number">1</span>
+                                <span class="likert-text">Nunca</span>
+                            </label>
+                            <label class="likert-label">
+                                <input type="radio" name="c4_acompanhamento" value="2">
+                                <span class="likert-number">2</span>
+                                <span class="likert-text">Raramente</span>
+                            </label>
+                            <label class="likert-label">
+                                <input type="radio" name="c4_acompanhamento" value="3">
+                                <span class="likert-number">3</span>
+                                <span class="likert-text">Às vezes</span>
+                            </label>
+                            <label class="likert-label">
+                                <input type="radio" name="c4_acompanhamento" value="4">
+                                <span class="likert-number">4</span>
+                                <span class="likert-text">Frequentemente</span>
+                            </label>
+                            <label class="likert-label">
+                                <input type="radio" name="c4_acompanhamento" value="5">
+                                <span class="likert-number">5</span>
+                                <span class="likert-text">Sempre</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Questão C5: Sem a Emater seria... (Likert) -->
+                    <div class="question-group">
+                        <label class="question-label required">
+                            C5. Sem o apoio da Emater, conseguir esses serviços seria:
+                        </label>
+                        <p class="question-description">Escala de 1 (muito mais difícil) a 5 (muito mais fácil)</p>
+                        <div class="likert-scale">
+                            <label class="likert-label">
+                                <input type="radio" name="c5_sem_emater" value="1" required>
+                                <span class="likert-number">1</span>
+                                <span class="likert-text">Muito mais difícil</span>
+                            </label>
+                            <label class="likert-label">
+                                <input type="radio" name="c5_sem_emater" value="2">
+                                <span class="likert-number">2</span>
+                                <span class="likert-text">Mais difícil</span>
+                            </label>
+                            <label class="likert-label">
+                                <input type="radio" name="c5_sem_emater" value="3">
+                                <span class="likert-number">3</span>
+                                <span class="likert-text">Igual</span>
+                            </label>
+                            <label class="likert-label">
+                                <input type="radio" name="c5_sem_emater" value="4">
+                                <span class="likert-number">4</span>
+                                <span class="likert-text">Mais fácil</span>
+                            </label>
+                            <label class="likert-label">
+                                <input type="radio" name="c5_sem_emater" value="5">
+                                <span class="likert-number">5</span>
+                                <span class="likert-text">Muito mais fácil</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Questão C6: Mecanismos usados -->
+                    <div class="question-group">
+                        <label class="question-label required">
+                            C6. Mecanismos usados pela Emater (marque todos que se aplicam)
+                        </label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="c6_mecanismos" value="encaminhamento_escrito">
+                                <span>Encaminhamento escrito</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="c6_mecanismos" value="sistema_whatsapp">
+                                <span>Sistema/WhatsApp institucional</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="c6_mecanismos" value="reuniao_conjunta">
+                                <span>Reunião conjunta</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="c6_mecanismos" value="checklist">
+                                <span>Checklist de documentos</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="c6_mecanismos" value="acompanhamento_protocolo">
+                                <span>Acompanhamento de protocolo</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="c6_mecanismos" value="nenhum">
+                                <span>Nenhum</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="c6_mecanismos" value="outro" onchange="handleC6OutroChange()">
+                                <span>Outro (especificar)</span>
+                            </label>
+                        </div>
+                        <div class="conditional-field" id="c6_outro_field" style="display: none; margin-top: 15px;">
+                            <input type="text" 
+                                   name="c6_mecanismo_outro_especificar" 
+                                   class="input-field" 
+                                   placeholder="Especifique outro mecanismo">
+                        </div>
+                    </div>
+
+                    <!-- Questão C7: Tempo do pedido ao atendimento -->
+                    <div class="question-group">
+                        <label class="question-label required">
+                            C7. Tempo do pedido ao primeiro atendimento externo
+                        </label>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="c7_tempo_atendimento" value="imediato" required>
+                                <span>Imediato</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="c7_tempo_atendimento" value="ate_15">
+                                <span>Até 15 dias</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="c7_tempo_atendimento" value="16_30">
+                                <span>16 a 30 dias</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="c7_tempo_atendimento" value="31_60">
+                                <span>31 a 60 dias</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="c7_tempo_atendimento" value="mais_60">
+                                <span>Mais de 60 dias</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="c7_tempo_atendimento" value="nao_sabe">
+                                <span>Não sabe</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Questão C8: Apoio diante de pendências -->
+                    <div class="question-group">
+                        <label class="question-label required">
+                            C8. Diante de pendências, a Emater: (marque todos que se aplicam)
+                        </label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="c8_apoio_pendencias" value="orienta_modelo">
+                                <span>Orienta e fornece modelo</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="c8_apoio_pendencias" value="reencaminha">
+                                <span>Reencaminha</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="c8_apoio_pendencias" value="agenda_visita">
+                                <span>Agenda nova visita</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="c8_apoio_pendencias" value="sem_apoio">
+                                <span>Não houve apoio adicional</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="c8_apoio_pendencias" value="outro" onchange="handleC8OutroChange()">
+                                <span>Outro (especificar)</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="c8_apoio_pendencias" value="nao_sabe">
+                                <span>Não sabe</span>
+                            </label>
+                        </div>
+                        <div class="conditional-field" id="c8_outro_field" style="display: none; margin-top: 15px;">
+                            <input type="text" 
+                                   name="c8_apoio_outro_especificar" 
+                                   class="input-field" 
+                                   placeholder="Especifique outro tipo de apoio">
+                        </div>
+                    </div>
+
+                    <!-- Questão C9: Clareza de papéis (Likert) -->
+                    <div class="question-group">
+                        <label class="question-label required">
+                            C9. Ficou claro "quem faz o quê" (Emater × outro órgão)?
+                        </label>
+                        <p class="question-description">Escala de 1 (nada claro) a 5 (muito claro)</p>
+                        <div class="likert-scale">
+                            <label class="likert-label">
+                                <input type="radio" name="c9_clareza_papeis" value="1" required>
+                                <span class="likert-number">1</span>
+                                <span class="likert-text">Nada claro</span>
+                            </label>
+                            <label class="likert-label">
+                                <input type="radio" name="c9_clareza_papeis" value="2">
+                                <span class="likert-number">2</span>
+                                <span class="likert-text">Pouco claro</span>
+                            </label>
+                            <label class="likert-label">
+                                <input type="radio" name="c9_clareza_papeis" value="3">
+                                <span class="likert-number">3</span>
+                                <span class="likert-text">Razoavelmente claro</span>
+                            </label>
+                            <label class="likert-label">
+                                <input type="radio" name="c9_clareza_papeis" value="4">
+                                <span class="likert-number">4</span>
+                                <span class="likert-text">Claro</span>
+                            </label>
+                            <label class="likert-label">
+                                <input type="radio" name="c9_clareza_papeis" value="5">
+                                <span class="likert-number">5</span>
+                                <span class="likert-text">Muito claro</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Questão C10: Mensagens divergentes -->
+                    <div class="question-group">
+                        <label class="question-label required">
+                            C10. Houve mensagens divergentes entre instituições?
+                        </label>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="c10_mensagens_divergentes" value="nunca" required>
+                                <span>Nunca</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="c10_mensagens_divergentes" value="raramente">
+                                <span>Raramente</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="c10_mensagens_divergentes" value="as_vezes">
+                                <span>Às vezes</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="c10_mensagens_divergentes" value="frequentemente">
+                                <span>Frequentemente</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="c10_mensagens_divergentes" value="nao_sabe">
+                                <span>Não sabe</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Questão C11: Material/roteiro -->
+                    <div class="question-group">
+                        <label class="question-label required">
+                            C11. Recebeu material ou roteiro com etapas e responsáveis?
+                        </label>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="c11_material_roteiro" value="sim" required>
+                                <span>Sim</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="c11_material_roteiro" value="nao">
+                                <span>Não</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="c11_material_roteiro" value="na">
+                                <span>Não se aplica</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Questão C12: Resultados concretos -->
+                    <div class="question-group">
+                        <label class="question-label required">
+                            C12. Resultados concretos obtidos (marque todos que ocorreram)
+                        </label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="c12_resultados" value="credito_aprovado">
+                                <span>Crédito aprovado</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="c12_resultados" value="regularizacao">
+                                <span>Regularização efetivada</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="c12_resultados" value="sanidade">
+                                <span>Serviço de sanidade concluído</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="c12_resultados" value="venda_efetiva">
+                                <span>Venda efetiva (mercado)</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="c12_resultados" value="inovacao">
+                                <span>Inovação implantada</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="c12_resultados" value="em_andamento">
+                                <span>Em andamento</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="c12_resultados" value="nenhum_ns">
+                                <span>Nenhum / Não sabe</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Questão C13: Satisfação com atuação como "ponte" (Likert) -->
+                    <div class="question-group">
+                        <label class="question-label required">
+                            C13. Satisfação com a atuação da Emater como "ponte"
+                        </label>
+                        <p class="question-description">Escala de 1 (muito insatisfeito) a 5 (muito satisfeito)</p>
+                        <div class="likert-scale">
+                            <label class="likert-label">
+                                <input type="radio" name="c13_satisfacao_ponte" value="1" required>
+                                <span class="likert-number">1</span>
+                                <span class="likert-text">Muito insatisfeito</span>
+                            </label>
+                            <label class="likert-label">
+                                <input type="radio" name="c13_satisfacao_ponte" value="2">
+                                <span class="likert-number">2</span>
+                                <span class="likert-text">Insatisfeito</span>
+                            </label>
+                            <label class="likert-label">
+                                <input type="radio" name="c13_satisfacao_ponte" value="3">
+                                <span class="likert-number">3</span>
+                                <span class="likert-text">Neutro</span>
+                            </label>
+                            <label class="likert-label">
+                                <input type="radio" name="c13_satisfacao_ponte" value="4">
+                                <span class="likert-number">4</span>
+                                <span class="likert-text">Satisfeito</span>
+                            </label>
+                            <label class="likert-label">
+                                <input type="radio" name="c13_satisfacao_ponte" value="5">
+                                <span class="likert-number">5</span>
+                                <span class="likert-text">Muito satisfeito</span>
+                            </label>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="navigation-buttons">
+                    <button type="button" class="btn btn-secondary" onclick="previousSection()">Anterior</button>
+                    <button type="button" class="btn btn-primary" onclick="nextSection()">Próximo Módulo</button>
+                </div>
+            </section>
+
+            <!-- Módulo D: INTELIGÊNCIA DE MERCADO (Condicional - baseado em Q10) -->
+            <section class="form-section" id="section-5">
+                <div class="section-header">
+                    <h3>Módulo D - INTELIGÊNCIA DE MERCADO</h3>
+                    <p class="text-muted">Tempo estimado: 4-5 minutos</p>
+                </div>
+
+                <div class="info-box">
+                    <p><strong>Este módulo avalia o apoio da Emater na orientação para mercados.</strong></p>
+                    <p>As perguntas referem-se às orientações recebidas sobre comercialização e acesso a mercados.</p>
+                </div>
+
+                <!-- Questão D1: Orientação baseada na demanda -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        D1. Recebeu da Emater orientação baseada na demanda (preços, calendário, volume, qualidade)?
+                    </label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="d1_orientacao_demanda" value="sim" required onchange="handleD1Change()">
+                            <span>Sim</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="d1_orientacao_demanda" value="nao" onchange="handleD1Change()">
+                            <span>Não</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="d1_orientacao_demanda" value="nao_sabe" onchange="handleD1Change()">
+                            <span>Não sabe</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- D2: Tipo de informação (aparece se D1 = Sim) -->
+                <div id="d1_sim_group" style="display: none;">
+                    <div class="question-group">
+                        <label class="question-label required">
+                            D2. Tipo de informação recebida (marque todas que se aplicam)
+                        </label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="d2_tipo_informacao" value="precos">
+                                <span>Preços médios/variação</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="d2_tipo_informacao" value="janelas">
+                                <span>Janelas de plantio/compra</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="d2_tipo_informacao" value="volumes">
+                                <span>Volumes/cotas</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="d2_tipo_informacao" value="padroes">
+                                <span>Padrões de qualidade/embalagem</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="d2_tipo_informacao" value="compradores">
+                                <span>Lista de compradores/contatos</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="d2_tipo_informacao" value="nenhuma">
+                                <span>Nenhuma</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" name="d2_tipo_informacao" value="ns">
+                                <span>Não sabe (NS)</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Questão D3: Influência na produção (Likert) -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        D3. A orientação influenciou o que/quanto produzir?
+                    </label>
+                    <p class="question-description">Escala de 1 (não influenciou) a 5 (influenciou muito)</p>
+                    <div class="likert-scale">
+                        <label class="likert-label">
+                            <input type="radio" name="d3_influencia_producao" value="1" required>
+                            <span class="likert-number">1</span>
+                            <span class="likert-text">Não influenciou</span>
+                        </label>
+                        <label class="likert-label">
+                            <input type="radio" name="d3_influencia_producao" value="2">
+                            <span class="likert-number">2</span>
+                            <span class="likert-text">Pouco</span>
+                        </label>
+                        <label class="likert-label">
+                            <input type="radio" name="d3_influencia_producao" value="3">
+                            <span class="likert-number">3</span>
+                            <span class="likert-text">Regular</span>
+                        </label>
+                        <label class="likert-label">
+                            <input type="radio" name="d3_influencia_producao" value="4">
+                            <span class="likert-number">4</span>
+                            <span class="likert-text">Bastante</span>
+                        </label>
+                        <label class="likert-label">
+                            <input type="radio" name="d3_influencia_producao" value="5">
+                            <span class="likert-number">5</span>
+                            <span class="likert-text">Muito</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Questão D4: Alerta para riscos -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        D4. A Emater alertou para riscos de superoferta/produção sem escala?
+                    </label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="d4_alerta_riscos" value="sim" required>
+                            <span>Sim</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="d4_alerta_riscos" value="nao">
+                            <span>Não</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="d4_alerta_riscos" value="nao_sabe">
+                            <span>Não sabe</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Questão D5: Coordenação -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        D5. Houve recomendação de coordenação (padronizar, sincronizar entregas)?
+                    </label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="d5_coordenacao" value="sim" required>
+                            <span>Sim</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="d5_coordenacao" value="nao">
+                            <span>Não</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="d5_coordenacao" value="nao_sabe">
+                            <span>Não sabe</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Questão D6: Compreensão da orientação (Likert) -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        D6. Compreensão da orientação (linguagem simples/aplicável)
+                    </label>
+                    <p class="question-description">Escala de 1 (muito difícil de entender) a 5 (muito fácil de entender)</p>
+                    <div class="likert-scale">
+                        <label class="likert-label">
+                            <input type="radio" name="d6_compreensao" value="1" required>
+                            <span class="likert-number">1</span>
+                            <span class="likert-text">Muito difícil</span>
+                        </label>
+                        <label class="likert-label">
+                            <input type="radio" name="d6_compreensao" value="2">
+                            <span class="likert-number">2</span>
+                            <span class="likert-text">Difícil</span>
+                        </label>
+                        <label class="likert-label">
+                            <input type="radio" name="d6_compreensao" value="3">
+                            <span class="likert-number">3</span>
+                            <span class="likert-text">Regular</span>
+                        </label>
+                        <label class="likert-label">
+                            <input type="radio" name="d6_compreensao" value="4">
+                            <span class="likert-number">4</span>
+                            <span class="likert-text">Fácil</span>
+                        </label>
+                        <label class="likert-label">
+                            <input type="radio" name="d6_compreensao" value="5">
+                            <span class="likert-number">5</span>
+                            <span class="likert-text">Muito fácil</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Questão D7: APL/vocação territorial -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        D7. Seu produto está ligado a Arranjo Produtivo Local (APL) ou vocação territorial?
+                    </label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="d7_apl" value="sim" required onchange="handleD7Change()">
+                            <span>Sim</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="d7_apl" value="nao" onchange="handleD7Change()">
+                            <span>Não</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="d7_apl" value="nao_sabe" onchange="handleD7Change()">
+                            <span>Não sabe</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- D7.1: Alinhamento ao APL (aparece se D7 = Sim) -->
+                <div id="d7_sim_group" style="display: none;">
+                    <div class="question-group">
+                        <label class="question-label required">
+                            Alinhamento do atendimento ao APL/vocação territorial
+                        </label>
+                        <p class="question-description">Escala de 1 (nada alinhado) a 5 (muito alinhado)</p>
+                        <div class="likert-scale">
+                            <label class="likert-label">
+                                <input type="radio" name="d7_alinhamento_apl" value="1" required>
+                                <span class="likert-number">1</span>
+                                <span class="likert-text">Nada alinhado</span>
+                            </label>
+                            <label class="likert-label">
+                                <input type="radio" name="d7_alinhamento_apl" value="2">
+                                <span class="likert-number">2</span>
+                                <span class="likert-text">Pouco alinhado</span>
+                            </label>
+                            <label class="likert-label">
+                                <input type="radio" name="d7_alinhamento_apl" value="3">
+                                <span class="likert-number">3</span>
+                                <span class="likert-text">Razoavelmente</span>
+                            </label>
+                            <label class="likert-label">
+                                <input type="radio" name="d7_alinhamento_apl" value="4">
+                                <span class="likert-number">4</span>
+                                <span class="likert-text">Bem alinhado</span>
+                            </label>
+                            <label class="likert-label">
+                                <input type="radio" name="d7_alinhamento_apl" value="5">
+                                <span class="likert-number">5</span>
+                                <span class="likert-text">Muito alinhado</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Questão D8: Ações coletivas do território -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        D8. Participou de ações coletivas do território (feiras temáticas, compras coordenadas, capacitações setoriais)?
+                    </label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="d8_acoes_coletivas" value="sim" required onchange="handleD8Change()">
+                            <span>Sim</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="d8_acoes_coletivas" value="nao" onchange="handleD8Change()">
+                            <span>Não</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="d8_acoes_coletivas" value="nao_sabe" onchange="handleD8Change()">
+                            <span>Não sabe</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- D8.1: Quais ações (aparece se D8 = Sim) -->
+                <div id="d8_sim_group" style="display: none;">
+                    <div class="question-group">
+                        <label class="question-label required">
+                            Quais ações coletivas participou?
+                        </label>
+                        <p class="question-description">Descreva brevemente as ações (feiras, compras públicas, cursos, etc.)</p>
+                        <textarea name="d8_quais_acoes" 
+                                  class="input-field" 
+                                  rows="3"
+                                  placeholder="Ex: Feira do Produtor Rural, Capacitação em Agroecologia, Compra coletiva de insumos"
+                                  required></textarea>
+                    </div>
+                </div>
+
+                <!-- Questão D9: Orientação para acessar canais -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        D9. Recebeu orientação para acessar canais (PNAE/PAA/PEAA/privados) e como acessar?
+                    </label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="d9_orientacao_canais" value="sim" required>
+                            <span>Sim</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="d9_orientacao_canais" value="nao">
+                            <span>Não</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="d9_orientacao_canais" value="nao_sabe">
+                            <span>Não sabe</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Questão D10: Apoio com documentação -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        D10. A Emater apoiou com documentação/requisitos (marque todos que se aplicam)
+                    </label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="d10_apoio_documentacao" value="caf_dap">
+                            <span>CAF/DAP</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="d10_apoio_documentacao" value="nota_fiscal">
+                            <span>Nota fiscal</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="d10_apoio_documentacao" value="rotulo">
+                            <span>Rótulo/ficha técnica</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="d10_apoio_documentacao" value="inspecao">
+                            <span>Inspeção (SIM/SIE/SIF)</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="d10_apoio_documentacao" value="nenhum">
+                            <span>Nenhum</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="d10_apoio_documentacao" value="nao_sabe">
+                            <span>Não sabe</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Questão D11: Venda assistida -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        D11. Realizou ao menos 1 venda assistida (com apoio da Emater) para:
+                    </label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="d11_venda_assistida" value="pnae">
+                            <span>PNAE</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="d11_venda_assistida" value="paa_peaa">
+                            <span>PAA/PEAA</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="d11_venda_assistida" value="feira">
+                            <span>Feira organizada</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="d11_venda_assistida" value="privado">
+                            <span>Comprador privado indicado</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="d11_venda_assistida" value="nenhum">
+                            <span>Nenhum</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="d11_venda_assistida" value="nao_sabe">
+                            <span>Não sabe</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Questão D12: Dificuldades para acessar mercados -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        D12. Dificuldades para acessar mercados (marque até 3)
+                    </label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="d12_dificuldades" value="preco" onchange="limitCheckboxes('d12_dificuldades', 3)">
+                            <span>Preço</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="d12_dificuldades" value="qualidade" onchange="limitCheckboxes('d12_dificuldades', 3)">
+                            <span>Qualidade/embalagem</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="d12_dificuldades" value="logistica" onchange="limitCheckboxes('d12_dificuldades', 3)">
+                            <span>Logística</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="d12_dificuldades" value="prazos" onchange="limitCheckboxes('d12_dificuldades', 3)">
+                            <span>Prazos de pagamento</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="d12_dificuldades" value="documentacao" onchange="limitCheckboxes('d12_dificuldades', 3)">
+                            <span>Documentação</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="d12_dificuldades" value="volume" onchange="limitCheckboxes('d12_dificuldades', 3)">
+                            <span>Volume/escala</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="d12_dificuldades" value="outra" onchange="limitCheckboxes('d12_dificuldades', 3); handleD12OutraChange()">
+                            <span>Outra (especificar)</span>
+                        </label>
+                    </div>
+                    <div class="conditional-field" id="d12_outra_field" style="display: none; margin-top: 15px;">
+                        <input type="text" 
+                               name="d12_dificuldade_outra_especificar" 
+                               class="input-field" 
+                               placeholder="Especifique outra dificuldade">
+                    </div>
+                    <p class="text-muted" style="margin-top: 10px;">Máximo de 3 opções</p>
+                </div>
+
+                <!-- Questão D13: Satisfação com orientação de mercados (Likert) -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        D13. Satisfação com a orientação para inserção em mercados
+                    </label>
+                    <p class="question-description">Escala de 1 (muito insatisfeito) a 5 (muito satisfeito)</p>
+                    <div class="likert-scale">
+                        <label class="likert-label">
+                            <input type="radio" name="d13_satisfacao_mercados" value="1" required>
+                            <span class="likert-number">1</span>
+                            <span class="likert-text">Muito insatisfeito</span>
+                        </label>
+                        <label class="likert-label">
+                            <input type="radio" name="d13_satisfacao_mercados" value="2">
+                            <span class="likert-number">2</span>
+                            <span class="likert-text">Insatisfeito</span>
+                        </label>
+                        <label class="likert-label">
+                            <input type="radio" name="d13_satisfacao_mercados" value="3">
+                            <span class="likert-number">3</span>
+                            <span class="likert-text">Neutro</span>
+                        </label>
+                        <label class="likert-label">
+                            <input type="radio" name="d13_satisfacao_mercados" value="4">
+                            <span class="likert-number">4</span>
+                            <span class="likert-text">Satisfeito</span>
+                        </label>
+                        <label class="likert-label">
+                            <input type="radio" name="d13_satisfacao_mercados" value="5">
+                            <span class="likert-number">5</span>
+                            <span class="likert-text">Muito satisfeito</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="navigation-buttons">
+                    <button type="button" class="btn btn-secondary" onclick="previousSection()">Anterior</button>
+                    <button type="button" class="btn btn-primary" onclick="nextSection()">Próximo Módulo</button>
+                </div>
+            </section>
+
+            <!-- Módulo VI: FECHAMENTO -->
+            <section class="form-section" id="section-6">
+                <div class="section-header">
+                    <h3>Módulo VI - FECHAMENTO</h3>
+                    <p class="text-muted">Tempo estimado: 0,5-1 minuto</p>
+                </div>
+
+                <div class="info-box success">
+                    <p><strong>Estamos quase finalizando!</strong></p>
+                    <p>Por favor, responda as últimas perguntas para concluir o questionário.</p>
+                </div>
+
+                <!-- Questão E1: Autoriza contato posterior -->
+                <div class="question-group">
+                    <label class="question-label required">
+                        E1. Autoriza contato posterior para verificação de informações?
+                    </label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="e1_autoriza_contato" value="sim" required onchange="handleE1Change()">
+                            <span>Sim</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="e1_autoriza_contato" value="nao" onchange="handleE1Change()">
+                            <span>Não</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- E1.1: Telefone/WhatsApp (aparece se E1 = Sim) -->
+                <div id="e1_sim_group" style="display: none;">
+                    <div class="question-group">
+                        <label class="question-label">
+                            Telefone/WhatsApp (opcional)
+                        </label>
+                        <input type="tel" 
+                               name="e1_telefone_whatsapp" 
+                               class="input-field" 
+                               placeholder="Ex: (69) 99999-9999">
+                    </div>
+                </div>
+
+                <!-- Questão E2: Comentário livre -->
+                <div class="question-group">
+                    <label class="question-label">
+                        E2. Comentário livre (opcional)
+                    </label>
+                    <p class="question-description">Em uma frase, o que mais ajudou ou dificultou no período de atendimento pela Emater?</p>
+                    <textarea name="e2_comentario_livre" 
+                              class="input-field" 
+                              rows="3"
+                              placeholder="Descreva brevemente sua experiência..."></textarea>
+                    <p class="text-muted" style="margin-top: 8px; font-size: 0.85em;">
+                        <em>Observação: Seu comentário será registrado exatamente como escrito.</em>
+                    </p>
+                </div>
+
+                <!-- Questão E2.1: Fotos da Propriedade -->
+                <div class="question-group">
+                    <label class="question-label">
+                        E2.1. Fotos da Propriedade (opcional)
+                    </label>
+                    <p class="question-description">
+                        📸 Adicione até 5 fotos da propriedade, atividades produtivas ou práticas implementadas (opcional)
+                    </p>
+                    
+                    <div class="fotos-container">
+                        <!-- Botões de captura -->
+                        <div class="fotos-buttons">
+                            <button type="button" class="btn-foto btn-camera" onclick="capturarFotoCamera()">
+                                <span style="font-size: 24px;">📷</span>
+                                <span style="display: block; margin-top: 5px; font-size: 14px;">Tirar Foto Agora</span>
+                                <span style="display: block; font-size: 11px; opacity: 0.8;">Abrir câmera</span>
+                            </button>
+                            <button type="button" class="btn-foto btn-upload" onclick="document.getElementById('fileInput').click()">
+                                <span style="font-size: 24px;">�</span>
+                                <span style="display: block; margin-top: 5px; font-size: 14px;">Escolher da Galeria</span>
+                                <span style="display: block; font-size: 11px; opacity: 0.8;">Selecionar arquivos</span>
+                            </button>
+                            <input type="file" 
+                                   id="fileInput" 
+                                   accept="image/*" 
+                                   multiple 
+                                   style="display: none;" 
+                                   onchange="handleFileSelect(event)">
+                        </div>
+                        
+                        <!-- Contador de fotos -->
+                        <div class="fotos-info">
+                            <span id="fotos-count">0 foto(s) adicionada(s)</span>
+                            <span class="fotos-limit">• Máximo: 5 fotos</span>
+                        </div>
+                        
+                        <!-- Galeria de miniaturas -->
+                        <div id="fotos-gallery" class="fotos-gallery">
+                            <!-- Fotos serão adicionadas aqui dinamicamente -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Questão E3: Metadados (preenchido automaticamente) -->
+                <div class="question-group">
+                    <label class="question-label">
+                        E3. Informações do Aplicador
+                    </label>
+                    
+                    <div style="margin-bottom: 15px;">
+                        <label style="display: block; font-weight: 600; margin-bottom: 8px;">Nome do Aplicador:</label>
+                        <input type="text" 
+                               name="e3_nome_aplicador" 
+                               class="input-field" 
+                               placeholder="Digite o nome completo do aplicador"
+                               required>
+                    </div>
+
+                    <div style="margin-bottom: 15px;">
+                        <label style="display: block; font-weight: 600; margin-bottom: 8px;">Data e Hora:</label>
+                        <input type="text" 
+                               name="e3_data_hora" 
+                               class="input-field" 
+                               id="e3_data_hora_field"
+                               readonly
+                               style="background-color: #f5f5f5;">
+                    </div>
+
+                    <div>
+                        <label style="display: block; font-weight: 600; margin-bottom: 8px;">Duração do Questionário:</label>
+                        <input type="text" 
+                               name="e3_duracao" 
+                               class="input-field" 
+                               id="e3_duracao_field"
+                               readonly
+                               style="background-color: #f5f5f5;">
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <p><strong>Obrigado por sua participação!</strong></p>
+                    <p>Ao clicar em "Finalizar Questionário", suas respostas serão registradas.</p>
+                </div>
+
+                <div class="navigation-buttons">
+                    <button type="button" class="btn btn-secondary" onclick="previousSection()">Anterior</button>
+                    <button type="button" class="btn btn-primary" onclick="finalizarFormulario()">Finalizar Questionário</button>
+                </div>
+            </section>
+
+            <!-- Tela de Encerramento - Recusa -->
+            <section class="form-section" id="section-recusa">
+                <div class="section-header warning">
+                    <h3>⚠️ Pesquisa Encerrada - Código 901</h3>
+                </div>
+
+                <div class="info-box warning">
+                    <p><strong>Motivo:</strong> Recusa em participar do questionário</p>
+                    <p>Agradecemos seu tempo. Caso mude de ideia, você pode reiniciar o formulário.</p>
+                    <p><strong>Data/Hora:</strong> <span id="timestampRecusa"></span></p>
+                </div>
+
+                <div class="navigation-buttons">
+                    <button type="button" class="btn btn-secondary" onclick="restartForm()">Reiniciar Formulário</button>
+                </div>
+            </section>
+
+            <!-- Tela de Encerramento - Inelegível -->
+            <section class="form-section" id="section-inelegivel">
+                <div class="section-header error">
+                    <h3>❌ Pesquisa Encerrada - Código 900</h3>
+                </div>
+
+                <div class="info-box error">
+                    <p><strong>Motivo:</strong> Inelegível para pesquisa</p>
+                    <p>Esta pesquisa é destinada exclusivamente a produtores rurais assistidos pela Emater.</p>
+                    <p>Agradecemos sua compreensão.</p>
+                    <p><strong>Data/Hora:</strong> <span id="timestampInelegivel"></span></p>
+                </div>
+
+                <div class="navigation-buttons">
+                    <button type="button" class="btn btn-secondary" onclick="restartForm()">Reiniciar Formulário</button>
+                </div>
+            </section>
+
+            <!-- Tela de Conclusão -->
+            <section class="form-section" id="section-conclusao">
+                <div class="section-header success">
+                    <h3>✓ Pesquisa Concluída com Sucesso!</h3>
+                </div>
+
+                <div class="info-box success">
+                    <p><strong>Obrigado por sua participação!</strong></p>
+                    <p>Suas respostas foram registradas e serão muito úteis para melhorar nossos serviços.</p>
+                    <p><strong>Protocolo:</strong> <span id="protocoloNumero"></span></p>
+                    <p><strong>Data/Hora de conclusão:</strong> <span id="timestampConclusao"></span></p>
+                    <p><strong>Tempo total:</strong> <span id="duracaoFormulario"></span></p>
+                </div>
+
+                <div class="navigation-buttons">
+                    <button type="button" class="btn btn-primary" onclick="downloadRespostas()">Baixar Comprovante (JSON)</button>
+                    <button type="button" class="btn btn-secondary" onclick="imprimirComprovante()">Imprimir Comprovante</button>
+                </div>
+
+                <div class="info-box" style="margin-top: 30px;">
+                    <p><strong>Iniciar novo questionário</strong></p>
+                    <p>Clique no botão abaixo para limpar os dados e iniciar um novo questionário.</p>
+                </div>
+
+                <div class="navigation-buttons">
+                    <button type="button" class="btn btn-primary" onclick="iniciarNovoQuestionario()" style="background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%);">
+                        🔄 Iniciar Novo Questionário
+                    </button>
+                </div>
+            </section>
+        </form>
+
+        <footer class="footer">
+            <p>&copy; 2025 Emater - Todos os direitos reservados</p>
+            <p>Em caso de dúvidas, entre em contato com seu técnico da Emater</p>
+            <p style="margin-top: 10px;">
+                <a href="admin.html" style="color: #2e7d32; text-decoration: none; font-weight: 600;">
+                    📊 Painel Administrativo
+                </a>
+            </p>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="db.js"></script>
+    <script src="sync.js"></script>
+    <script src="script.js?v=20251114-1000"></script>
+</body>
+</html>

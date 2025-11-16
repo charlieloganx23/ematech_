@@ -1,0 +1,253 @@
+# ============================================
+# REQUIREMENTS - SISTEMA EMATECH
+# Sistema de Coleta de Dados em Campo
+# Versão: 1.0
+# Data: 16/11/2025
+# ============================================
+
+# ============================================
+# 1. SERVIDOR / BACKEND
+# ============================================
+
+## Linguagem e Runtime
+- PHP 8.0 ou superior
+- Servidor Web: Apache 2.4+ ou Nginx 1.18+
+- Suporte a .htaccess (se Apache)
+
+## Extensões PHP Necessárias
+- php-mysqli (conexão MySQL)
+- php-pdo
+- php-pdo_mysql
+- php-json (manipulação JSON)
+- php-mbstring (strings multibyte/UTF-8)
+- php-curl (requisições HTTP)
+- php-xml (se necessário para logs)
+
+## Configurações PHP Recomendadas
+- memory_limit = 128M
+- upload_max_filesize = 10M
+- post_max_size = 10M
+- max_execution_time = 30
+- display_errors = Off (produção)
+- error_reporting = E_ALL (desenvolvimento)
+
+# ============================================
+# 2. BANCO DE DADOS
+# ============================================
+
+## MySQL
+- MySQL 5.7 ou superior
+- MariaDB 10.3 ou superior (alternativa compatível)
+
+## Configurações do Banco
+- Character Set: utf8mb4
+- Collation: utf8mb4_unicode_ci
+- Engine: InnoDB
+- Timezone: UTC ou America/Sao_Paulo
+
+## Estrutura
+- Database: ematech_db
+- Tabelas: 1 principal (formularios) com 88 colunas
+- Ver: setup.sql para estrutura completa
+
+# ============================================
+# 3. FRONTEND / CLIENTE
+# ============================================
+
+## Navegadores Suportados
+- Chrome 90+ (recomendado)
+- Firefox 88+
+- Safari 14+
+- Edge 90+
+- Chrome Mobile (Android)
+- Safari Mobile (iOS)
+
+## Tecnologias Frontend
+- HTML5
+- CSS3
+- JavaScript ES6+
+- PWA (Progressive Web App)
+- IndexedDB (armazenamento local)
+- Service Workers (cache offline)
+- Fetch API (requisições HTTP)
+
+## Recursos do Navegador Necessários
+- IndexedDB support
+- Service Worker support
+- LocalStorage
+- Fetch API
+- Geolocation API (opcional, para GPS)
+- Camera API (opcional, para fotos)
+
+# ============================================
+# 4. ARQUIVOS DO SISTEMA
+# ============================================
+
+## Frontend (Cliente)
+- index.html (156 KB) - Formulário principal
+- menu.html - Menu de navegação
+- admin.html - Painel administrativo
+- relatorios.html - Visualização de dados
+- script.js (68 KB) - Lógica do formulário
+- sync.js (20 KB) - Sincronização offline→online
+- db.js (14 KB) - Gerenciamento IndexedDB
+- relatorios.js - Lógica dos relatórios
+- styles.css (15 KB) - Estilos visuais
+- manifest.json - Configuração PWA
+- service-worker.js (6 KB) - Cache offline
+
+## Backend (Servidor)
+- sync-completo.php - API de sincronização
+- setup.sql (302 linhas) - Estrutura do banco
+
+## Configuração
+- .htaccess (se Apache) - Regras de reescrita
+- .env (se usar) - Variáveis de ambiente
+
+# ============================================
+# 5. INFRAESTRUTURA / HOSPEDAGEM
+# ============================================
+
+## Requisitos Mínimos do Servidor
+- CPU: 1 core
+- RAM: 512 MB (mínimo), 1 GB (recomendado)
+- Storage: 1 GB (mínimo), 5 GB (recomendado)
+- Bandwidth: 10 GB/mês (estimado para 10-20 usuários)
+
+## Rede
+- HTTPS/SSL (obrigatório para PWA)
+- Porta 80 (HTTP) ou 443 (HTTPS)
+- CORS habilitado para API
+
+## Opções de Hospedagem
+- Local: XAMPP, WAMP, Laragon
+- Cloud: Railway.app, Heroku, DigitalOcean, AWS
+- Compartilhada: Hostinger, HostGator (com PHP/MySQL)
+
+# ============================================
+# 6. DESENVOLVIMENTO LOCAL
+# ============================================
+
+## Windows (XAMPP)
+- XAMPP 8.2.12 ou superior
+  - Apache 2.4.58
+  - PHP 8.2.12
+  - MySQL 10.4.32
+  - phpMyAdmin 5.2.1
+
+## Python (Servidor de Testes)
+- Python 3.8+ (para servidor HTTP local)
+- Nenhuma biblioteca externa necessária (usa http.server nativo)
+
+## Ferramentas
+- VSCode (editor recomendado)
+- Git (controle de versão)
+- Chrome DevTools (debug)
+
+# ============================================
+# 7. TABLETS / DISPOSITIVOS MÓVEIS
+# ============================================
+
+## Sistema Operacional
+- Android 8.0+ (recomendado: 10+)
+- iOS 13+ (recomendado: 14+)
+- Windows 10+ (tablets)
+
+## Apps Necessários (para modo offline local)
+- Android: "HTTP Server" da Play Store
+- iOS: "Documents by Readdle" ou "WebDAV Server"
+- Windows: Python 3.8+ (incluído no pacote)
+
+## Especificações Mínimas do Tablet
+- Processador: Quad-core 1.5 GHz
+- RAM: 2 GB (mínimo), 4 GB (recomendado)
+- Storage: 16 GB (mínimo), 32 GB (recomendado)
+- Tela: 7" mínimo (10" recomendado)
+- Conectividade: WiFi, 4G (opcional)
+
+# ============================================
+# 8. SEGURANÇA
+# ============================================
+
+## Obrigatório
+- HTTPS/SSL (Let's Encrypt grátis)
+- Sanitização de inputs (já implementada)
+- Prepared statements (PDO - já implementado)
+- Headers de segurança (CORS, CSP)
+
+## Recomendado
+- Firewall (UFW, iptables, ou cloud firewall)
+- Backup automático do banco (diário)
+- Rate limiting na API
+- Autenticação (se necessário no futuro)
+
+# ============================================
+# 9. DEPENDÊNCIAS EXTERNAS
+# ============================================
+
+## Nenhuma!
+- Sistema 100% standalone
+- Não usa frameworks (React, Vue, Angular)
+- Não usa bibliotecas externas (jQuery, Bootstrap)
+- Vanilla JavaScript puro
+- CSS puro (sem preprocessadores)
+
+## Vantagens
+- Sem dependências para quebrar
+- Sem npm/composer install
+- Deploy simples
+- Performance máxima
+- Compatibilidade garantida
+
+# ============================================
+# 10. MONITORAMENTO E LOGS
+# ============================================
+
+## Logs Recomendados
+- Apache/Nginx access.log
+- Apache/Nginx error.log
+- PHP error.log
+- MySQL slow query log
+
+## Métricas
+- Uptime do servidor
+- Tempo de resposta da API
+- Taxa de sincronização bem-sucedida
+- Uso de disco (crescimento do banco)
+
+# ============================================
+# 11. BACKUP E RECUPERAÇÃO
+# ============================================
+
+## Backup Necessário
+- Banco de dados MySQL (mysqldump diário)
+- Arquivos PHP/HTML (semanal)
+- Configurações do servidor
+
+## Retenção Recomendada
+- Diário: últimos 7 dias
+- Semanal: últimos 4 semanas
+- Mensal: últimos 6 meses
+
+# ============================================
+# 12. ESCALABILIDADE
+# ============================================
+
+## Para 10-50 usuários simultâneos
+- Configuração atual é suficiente
+- Servidor compartilhado ou VPS básico
+
+## Para 50-200 usuários simultâneos
+- VPS com 2 GB RAM
+- Otimizar queries MySQL (índices)
+- Considerar CDN para arquivos estáticos
+
+## Para 200+ usuários simultâneos
+- Servidor dedicado ou cloud escalável
+- Load balancer
+- MySQL replication (master-slave)
+- Cache (Redis/Memcached)
+
+# ============================================
+# FIM DO REQUIREMENTS
+# ============================================

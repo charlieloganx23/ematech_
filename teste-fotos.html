@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste - Sistema de Fotos</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #1976d2;
+            margin-bottom: 20px;
+        }
+        .fotos-buttons {
+            display: flex;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .btn-foto {
+            flex: 1;
+            padding: 15px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-camera {
+            background: #4CAF50;
+            color: white;
+        }
+        .btn-upload {
+            background: #2196F3;
+            color: white;
+        }
+        .btn-foto:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .fotos-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: #e3f2fd;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        #fotos-count {
+            font-weight: bold;
+            color: #1976d2;
+        }
+        .fotos-limit {
+            color: #666;
+            font-size: 14px;
+        }
+        .fotos-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        #fileInput {
+            display: none;
+        }
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            border-radius: 4px;
+        }
+        .success {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+        .error {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Teste - Sistema de Upload de Fotos</h1>
+        
+        <p><strong>Funcionalidades:</strong></p>
+        <ul>
+            <li>📸 Capturar foto pela câmera (mobile/desktop com webcam)</li>
+            <li>📁 Selecionar foto da galeria/arquivos</li>
+            <li>🖼️ Preview das fotos adicionadas</li>
+            <li>🗑️ Remover fotos individualmente</li>
+            <li>✅ Limite de 5 fotos (5MB cada)</li>
+        </ul>
+        
+        <hr>
+        
+        <div class="fotos-buttons">
+            <button type="button" class="btn-foto btn-camera" onclick="capturarFotoCamera()">
+                📸
+                <span style="display: block; margin-top: 5px; font-size: 14px;">Tirar Foto Agora</span>
+            </button>
+            
+            <button type="button" class="btn-foto btn-upload" onclick="document.getElementById('fileInput').click()">
+                📁
+                <span style="display: block; margin-top: 5px; font-size: 14px;">Escolher da Galeria</span>
+            </button>
+        </div>
+        
+        <input type="file" id="fileInput" accept="image/*" multiple style="display: none;">
+        
+        <div class="fotos-info">
+            <span id="fotos-count">0 foto(s) adicionada(s)</span>
+            <span class="fotos-limit">• Máximo: 5 fotos</span>
+        </div>
+        
+        <div id="fotos-gallery" class="fotos-gallery">
+            <!-- Fotos aparecerão aqui -->
+        </div>
+        
+        <div id="status" class="status" style="display: none;">
+            <strong>Status:</strong> <span id="status-text"></span>
+        </div>
+        
+        <hr style="margin-top: 30px;">
+        
+        <button onclick="mostrarDados()" style="padding: 12px 24px; background: #1976d2; color: white; border: none; border-radius: 6px; cursor: pointer;">
+            📋 Ver Dados das Fotos
+        </button>
+        
+        <pre id="dados-output" style="background: #f5f5f5; padding: 15px; border-radius: 6px; margin-top: 15px; display: none; max-height: 300px; overflow-y: auto;"></pre>
+    </div>
+    
+    <script>
+        // Variáveis globais
+        let fotosPropriedade = [];
+        const MAX_FOTOS = 5;
+        const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+        
+        // Função para mostrar status
+        function mostrarStatus(mensagem, tipo = 'info') {
+            const statusDiv = document.getElementById('status');
+            const statusText = document.getElementById('status-text');
+            
+            statusDiv.style.display = 'block';
+            statusDiv.className = 'status ' + (tipo === 'success' ? 'success' : tipo === 'error' ? 'error' : '');
+            statusText.textContent = mensagem;
+            
+            setTimeout(() => {
+                statusDiv.style.display = 'none';
+            }, 5000);
+        }
+        
+        // Capturar foto pela câmera
+        async function capturarFotoCamera() {
+            console.log('📸 Iniciando captura de foto...');
+            
+            if (fotosPropriedade.length >= MAX_FOTOS) {
+                alert(`Limite máximo de ${MAX_FOTOS} fotos atingido.`);
+                return;
+            }
+            
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                alert('Câmera não disponível neste dispositivo/navegador.');
+                return;
+            }
+            
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        facingMode: 'environment',
+                        width: { ideal: 1920 },
+                        height: { ideal: 1080 }
+                    } 
+                });
+                
+                mostrarModalCamera(stream);
+                mostrarStatus('Câmera ativada! Clique em Capturar quando estiver pronto.', 'success');
+                
+            } catch (error) {
+                console.error('❌ Erro ao acessar câmera:', error);
+                
+                if (error.name === 'NotAllowedError') {
+                    alert('Permissão de câmera negada. Permita o acesso nas configurações do navegador.');
+                } else if (error.name === 'NotFoundError') {
+                    alert('Nenhuma câmera encontrada no dispositivo.');
+                } else {
+                    alert('Erro ao acessar câmera: ' + error.message);
+                }
+                
+                mostrarStatus('Erro ao acessar câmera', 'error');
+            }
+        }
+        
+        // Mostrar modal com preview
+        function mostrarModalCamera(stream) {
+            const modal = document.createElement('div');
+            modal.id = 'camera-modal';
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,0.95);
+                z-index: 10000;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+            `;
+            
+            const video = document.createElement('video');
+            video.autoplay = true;
+            video.playsInline = true;
+            video.style.cssText = `
+                max-width: 90%;
+                max-height: 70vh;
+                border-radius: 8px;
+            `;
+            video.srcObject = stream;
+            
+            const botoesDiv = document.createElement('div');
+            botoesDiv.style.cssText = `
+                margin-top: 20px;
+                display: flex;
+                gap: 15px;
+            `;
+            
+            const btnCapturar = document.createElement('button');
+            btnCapturar.textContent = '📸 Capturar';
+            btnCapturar.style.cssText = `
+                padding: 12px 30px;
+                font-size: 18px;
+                background: #4CAF50;
+                color: white;
+                border: none;
+                border-radius: 8px;
+                cursor: pointer;
+            `;
+            
+            const btnCancelar = document.createElement('button');
+            btnCancelar.textContent = '✖️ Cancelar';
+            btnCancelar.style.cssText = `
+                padding: 12px 30px;
+                font-size: 18px;
+                background: #f44336;
+                color: white;
+                border: none;
+                border-radius: 8px;
+                cursor: pointer;
+            `;
+            
+            const canvas = document.createElement('canvas');
+            
+            btnCapturar.onclick = () => {
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                canvas.getContext('2d').drawImage(video, 0, 0);
+                
+                canvas.toBlob((blob) => {
+                    if (blob) {
+                        adicionarFoto(blob, `foto_${Date.now()}.jpg`);
+                    }
+                    fecharModalCamera();
+                }, 'image/jpeg', 0.85);
+            };
+            
+            btnCancelar.onclick = () => {
+                fecharModalCamera();
+            };
+            
+            function fecharModalCamera() {
+                stream.getTracks().forEach(track => track.stop());
+                document.body.removeChild(modal);
+            }
+            
+            botoesDiv.appendChild(btnCapturar);
+            botoesDiv.appendChild(btnCancelar);
+            modal.appendChild(video);
+            modal.appendChild(botoesDiv);
+            document.body.appendChild(modal);
+        }
+        
+        // Processar arquivo selecionado
+        function handleFileSelect(event) {
+            const files = event.target.files;
+            
+            if (!files || files.length === 0) return;
+            
+            const espacoDisponivel = MAX_FOTOS - fotosPropriedade.length;
+            if (espacoDisponivel === 0) {
+                alert(`Limite máximo de ${MAX_FOTOS} fotos atingido.`);
+                event.target.value = '';
+                return;
+            }
+            
+            const arquivosParaProcessar = Array.from(files).slice(0, espacoDisponivel);
+            
+            arquivosParaProcessar.forEach(file => {
+                if (!file.type.startsWith('image/')) {
+                    alert(`Arquivo ${file.name} não é uma imagem válida.`);
+                    return;
+                }
+                
+                if (file.size > MAX_FILE_SIZE) {
+                    alert(`Arquivo ${file.name} muito grande. Máximo: 5MB.`);
+                    return;
+                }
+                
+                adicionarFoto(file, file.name);
+            });
+            
+            event.target.value = '';
+        }
+        
+        // Adicionar foto
+        function adicionarFoto(file, nome) {
+            console.log('➕ Adicionando foto:', nome);
+            
+            if (fotosPropriedade.length >= MAX_FOTOS) {
+                alert(`Limite máximo de ${MAX_FOTOS} fotos atingido.`);
+                return;
+            }
+            
+            const reader = new FileReader();
+            
+            reader.onload = (e) => {
+                const fotoData = {
+                    id: Date.now() + Math.random(),
+                    nome: nome,
+                    data: e.target.result,
+                    tamanho: file.size,
+                    timestamp: new Date().toISOString()
+                };
+                
+                fotosPropriedade.push(fotoData);
+                atualizarGaleriaFotos();
+                
+                mostrarStatus(`Foto "${nome}" adicionada com sucesso!`, 'success');
+                console.log(`✅ Total: ${fotosPropriedade.length}/${MAX_FOTOS}`);
+            };
+            
+            reader.onerror = (error) => {
+                console.error('❌ Erro ao ler arquivo:', error);
+                alert('Erro ao processar imagem. Tente novamente.');
+                mostrarStatus('Erro ao processar imagem', 'error');
+            };
+            
+            reader.readAsDataURL(file);
+        }
+        
+        // Atualizar galeria
+        function atualizarGaleriaFotos() {
+            const gallery = document.getElementById('fotos-gallery');
+            const counter = document.getElementById('fotos-count');
+            
+            if (counter) {
+                counter.textContent = `${fotosPropriedade.length} foto(s) adicionada(s)`;
+            }
+            
+            gallery.innerHTML = '';
+            
+            fotosPropriedade.forEach((foto, index) => {
+                const fotoDiv = document.createElement('div');
+                fotoDiv.style.cssText = `
+                    position: relative;
+                    width: 150px;
+                    height: 150px;
+                    border-radius: 8px;
+                    overflow: hidden;
+                    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+                `;
+                
+                const img = document.createElement('img');
+                img.src = foto.data;
+                img.alt = foto.nome;
+                img.style.cssText = `
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                `;
+                
+                const btnRemover = document.createElement('button');
+                btnRemover.textContent = '🗑️';
+                btnRemover.title = 'Remover foto';
+                btnRemover.style.cssText = `
+                    position: absolute;
+                    top: 5px;
+                    right: 5px;
+                    background: rgba(244, 67, 54, 0.9);
+                    color: white;
+                    border: none;
+                    border-radius: 50%;
+                    width: 30px;
+                    height: 30px;
+                    cursor: pointer;
+                    font-size: 16px;
+                `;
+                
+                btnRemover.onclick = () => removerFoto(foto.id);
+                
+                const infoDiv = document.createElement('div');
+                infoDiv.style.cssText = `
+                    position: absolute;
+                    bottom: 0;
+                    left: 0;
+                    right: 0;
+                    background: rgba(0,0,0,0.7);
+                    color: white;
+                    padding: 5px;
+                    font-size: 11px;
+                    text-align: center;
+                `;
+                infoDiv.textContent = `${index + 1}/${MAX_FOTOS} • ${(foto.tamanho / 1024).toFixed(0)}KB`;
+                
+                fotoDiv.appendChild(img);
+                fotoDiv.appendChild(btnRemover);
+                fotoDiv.appendChild(infoDiv);
+                gallery.appendChild(fotoDiv);
+            });
+        }
+        
+        // Remover foto
+        function removerFoto(id) {
+            console.log('🗑️ Removendo foto:', id);
+            
+            fotosPropriedade = fotosPropriedade.filter(foto => foto.id !== id);
+            atualizarGaleriaFotos();
+            
+            mostrarStatus('Foto removida', 'success');
+            console.log(`✅ Total: ${fotosPropriedade.length}/${MAX_FOTOS}`);
+        }
+        
+        // Mostrar dados
+        function mostrarDados() {
+            const output = document.getElementById('dados-output');
+            output.style.display = 'block';
+            
+            const dados = fotosPropriedade.map((foto, index) => ({
+                index: index + 1,
+                nome: foto.nome,
+                tamanho: `${(foto.tamanho / 1024).toFixed(2)} KB`,
+                timestamp: foto.timestamp,
+                dataLength: foto.data.length
+            }));
+            
+            output.textContent = JSON.stringify(dados, null, 2);
+        }
+        
+        // Inicializar
+        document.getElementById('fileInput').addEventListener('change', handleFileSelect);
+        
+        console.log('✅ Sistema de fotos inicializado');
+        mostrarStatus('Sistema pronto! Adicione até 5 fotos.', 'success');
+    </script>
+</body>
+</html>

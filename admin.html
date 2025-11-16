@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Administrativo - EMATECH</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .admin-container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #2e7d32;
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-action {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #333;
+        }
+        
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        .data-table {
+            width: 100%;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .table-header {
+            background: #2e7d32;
+            color: white;
+            padding: 15px 20px;
+            font-weight: 600;
+        }
+        
+        .table-content {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .data-row {
+            padding: 15px 20px;
+            border-bottom: 1px solid #e0e0e0;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr auto;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .data-row:hover {
+            background: #f5f5f5;
+        }
+        
+        .badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        
+        .badge-success {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .badge-warning {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: #666;
+        }
+        
+        pre {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 0.9em;
+        }
+        
+        /* Botão de Relatórios em Destaque */
+        .btn-relatorios {
+            background: linear-gradient(135deg, #1976d2 0%, #0d47a1 100%);
+            color: white;
+            border: none;
+            padding: 20px 40px;
+            font-size: 18px;
+            font-weight: 700;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(25, 118, 210, 0.4);
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .btn-relatorios:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 30px rgba(25, 118, 210, 0.6);
+            background: linear-gradient(135deg, #2196f3 0%, #1565c0 100%);
+        }
+        
+        .btn-relatorios:active {
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <header class="header">
+            <h1>📊 Painel Administrativo</h1>
+            <p>Gerenciamento de Dados - EMATECH</p>
+        </header>
+        
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <div class="stat-label">Total de Formulários</div>
+                <div class="stat-value" id="stat-total">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Sincronizados</div>
+                <div class="stat-value" id="stat-sync">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Pendentes</div>
+                <div class="stat-value" id="stat-pending">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Encerramentos</div>
+                <div class="stat-value" id="stat-encerr">-</div>
+            </div>
+        </div>
+        
+        <!-- Botão de Relatórios em Destaque -->
+        <div style="margin: 30px 0; text-align: center;">
+            <button class="btn-relatorios" onclick="abrirRelatorios()">
+                📊 VER RELATÓRIOS E GRÁFICOS COMPLETOS
+            </button>
+            <p style="color: #666; margin-top: 10px; font-size: 14px;">
+                Visualize análises detalhadas, gráficos interativos e estatísticas dos questionários
+            </p>
+        </div>
+        
+        <div class="action-buttons">
+            <button class="btn-action btn-primary" onclick="exportarTodosExcel()" style="background: #2e7d32;">
+                📊 Exportar Todos (Excel)
+            </button>
+            <button class="btn-action btn-secondary" onclick="exportarTodos()">
+                📥 Exportar Todos (JSON)
+            </button>
+            <button class="btn-action btn-secondary" onclick="sincronizarTodos()">
+                🔄 Sincronizar Todos
+            </button>
+            <button class="btn-action btn-secondary" onclick="limparDados()">
+                🗑️ Limpar Dados Antigos
+            </button>
+            <button class="btn-action btn-secondary" onclick="voltarFormulario()">
+                ← Voltar ao Formulário
+            </button>
+        </div>
+        
+        <div class="data-table">
+            <div class="table-header">
+                📋 Formulários Coletados
+            </div>
+            <div class="table-content" id="tableContent">
+                <p style="padding: 20px; text-align: center; color: #666;">
+                    Carregando dados...
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal de Detalhes -->
+    <div id="modalDetalhes" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Detalhes do Formulário</h2>
+                <button class="modal-close" onclick="fecharModal()">×</button>
+            </div>
+            <div id="modalBody">
+                <!-- Conteúdo dinâmico -->
+            </div>
+        </div>
+    </div>
+    
+    <script src="db.js"></script>
+    <script src="sync.js"></script>
+    <script>
+        // Inicializar painel
+        document.addEventListener('DOMContentLoaded', async function() {
+            await initDB();
+            await carregarEstatisticas();
+            await carregarFormularios();
+        });
+        
+        // Carregar estatísticas
+        async function carregarEstatisticas() {
+            try {
+                const stats = await obterEstatisticas();
+                
+                document.getElementById('stat-total').textContent = stats.totalFormularios;
+                document.getElementById('stat-sync').textContent = stats.sincronizados;
+                document.getElementById('stat-pending').textContent = stats.naoSincronizados;
+                document.getElementById('stat-encerr').textContent = stats.totalEncerramentos;
+            } catch (error) {
+                console.error('Erro ao carregar estatísticas:', error);
+            }
+        }
+        
+        // Carregar lista de formulários
+        async function carregarFormularios() {
+            try {
+                const formularios = await listarFormularios();
+                const container = document.getElementById('tableContent');
+                
+                if (formularios.length === 0) {
+                    container.innerHTML = '<p style="padding: 20px; text-align: center; color: #666;">Nenhum formulário encontrado.</p>';
+                    return;
+                }
+                
+                container.innerHTML = '';
+                
+                formularios.forEach(form => {
+                    const row = document.createElement('div');
+                    row.className = 'data-row';
+                    
+                    // Verificar se tem GPS
+                    let gpsIcon = '';
+                    if (form.geolocalizacao && form.geolocalizacao.latitude) {
+                        gpsIcon = '<span title="GPS capturado" style="color: #2e7d32; margin-left: 5px;">📍</span>';
+                    } else {
+                        gpsIcon = '<span title="GPS não disponível" style="color: #999; margin-left: 5px;">📍</span>';
+                    }
+                    
+                    row.innerHTML = `
+                        <div>
+                            <strong>${form.protocolo}</strong>${gpsIcon}<br>
+                            <small>${form.respostas.municipio || 'N/A'}</small>
+                        </div>
+                        <div>${new Date(form.timestampFim).toLocaleDateString('pt-BR')}</div>
+                        <div>${form.duracaoMinutos}min</div>
+                        <div>
+                            <span class="badge ${form.sincronizado ? 'badge-success' : 'badge-warning'}">
+                                ${form.sincronizado ? 'Sincronizado' : 'Pendente'}
+                            </span>
+                        </div>
+                        <div style="display: flex; gap: 8px;">
+                            <button class="btn-action btn-secondary" style="padding: 6px 12px; font-size: 0.85em;" onclick="verDetalhes('${form.protocolo}')">
+                                👁️ Ver Detalhes
+                            </button>
+                            <button class="btn-action btn-primary" style="padding: 6px 12px; font-size: 0.85em; background: #1976d2;" onclick="exportarExcel('${form.protocolo}')" title="Exportar para Excel">
+                                📊 Excel
+                            </button>
+                        </div>
+                    `;
+                    container.appendChild(row);
+                });
+            } catch (error) {
+                console.error('Erro ao carregar formulários:', error);
+            }
+        }
+        
+        // Ver detalhes do formulário
+        async function verDetalhes(protocolo) {
+            try {
+                const form = await buscarFormulario(protocolo);
+                const modal = document.getElementById('modalDetalhes');
+                const body = document.getElementById('modalBody');
+                
+                // Preparar informações de GPS
+                let gpsInfo = '<p><strong>📍 Geolocalização:</strong> ';
+                if (form.geolocalizacao) {
+                    if (form.geolocalizacao.latitude) {
+                        const lat = form.geolocalizacao.latitude.toFixed(6);
+                        const lng = form.geolocalizacao.longitude.toFixed(6);
+                        const precisao = Math.round(form.geolocalizacao.precisao);
+                        
+                        // Formatar precisão
+                        let precisaoTexto = '';
+                        let qualidadeTexto = '';
+                        let corQualidade = '#666';
+                        
+                        if (precisao >= 1000) {
+                            precisaoTexto = `${(precisao / 1000).toFixed(1)}km`;
+                        } else {
+                            precisaoTexto = `${precisao}m`;
+                        }
+                        
+                        if (precisao < 20) {
+                            qualidadeTexto = 'Excelente';
+                            corQualidade = '#2e7d32';
+                        } else if (precisao < 50) {
+                            qualidadeTexto = 'Boa';
+                            corQualidade = '#388e3c';
+                        } else if (precisao < 100) {
+                            qualidadeTexto = 'Moderada';
+                            corQualidade = '#f57c00';
+                        } else if (precisao < 1000) {
+                            qualidadeTexto = 'Baixa';
+                            corQualidade = '#e64a19';
+                        } else {
+                            qualidadeTexto = 'Muito Baixa';
+                            corQualidade = '#d32f2f';
+                        }
+                        
+                        gpsInfo += `<br>
+                            • Latitude: ${lat}<br>
+                            • Longitude: ${lng}<br>
+                            • Precisão: ±${precisaoTexto} <span style="color: ${corQualidade}; font-weight: 600;">(${qualidadeTexto})</span><br>
+                            • <a href="https://www.google.com/maps?q=${lat},${lng}" target="_blank" style="color: #1976d2;">🗺️ Ver no Google Maps</a>
+                        `;
+                    } else if (form.geolocalizacao.erro) {
+                        gpsInfo += `<span style="color: #d32f2f;">${form.geolocalizacao.erro}</span>`;
+                    }
+                } else {
+                    gpsInfo += '<span style="color: #666;">Não capturado</span>';
+                }
+                gpsInfo += '</p>';
+                
+                // Preparar galeria de fotos
+                let fotosGaleria = '';
+                if (form.fotos && form.fotos.length > 0) {
+                    fotosGaleria = `
+                        <p><strong>📸 Fotos da Propriedade:</strong> ${form.fotos.length} foto(s)</p>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-top: 10px;">
+                            ${form.fotos.map((foto, index) => `
+                                <div style="position: relative; cursor: pointer;" onclick="abrirFotoModal('${form.protocolo}', ${index})">
+                                    <img src="${foto.data}" 
+                                         alt="${foto.nome}" 
+                                         style="width: 100%; height: 120px; object-fit: cover; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                                    <div style="position: absolute; bottom: 5px; left: 5px; right: 5px; background: rgba(0,0,0,0.7); color: white; font-size: 10px; padding: 3px; border-radius: 4px; text-align: center;">
+                                        ${(foto.tamanho / 1024).toFixed(0)}KB
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <p style="font-size: 0.85em; color: #666; margin-top: 10px;">
+                            <em>Clique nas fotos para visualizar em tamanho maior</em>
+                        </p>
+                    `;
+                }
+                
+                body.innerHTML = `
+                    <h3>Protocolo: ${form.protocolo}</h3>
+                    <p><strong>Data/Hora:</strong> ${new Date(form.timestampFim).toLocaleString('pt-BR')}</p>
+                    <p><strong>Duração:</strong> ${form.duracaoMinutos} minutos</p>
+                    <p><strong>Status:</strong> ${form.sincronizado ? 'Sincronizado' : 'Pendente'}</p>
+                    ${gpsInfo}
+                    ${fotosGaleria}
+                    <hr>
+                    <h4>Dados Completos:</h4>
+                    <pre>${JSON.stringify(form, null, 2)}</pre>
+                `;
+                
+                modal.style.display = 'flex';
+            } catch (error) {
+                console.error('Erro ao carregar detalhes:', error);
+                alert('Erro ao carregar detalhes do formulário.');
+            }
+        }
+        
+        // Abrir foto em modal
+        async function abrirFotoModal(protocolo, fotoIndex) {
+            try {
+                const form = await buscarFormulario(protocolo);
+                const foto = form.fotos[fotoIndex];
+                
+                // Criar modal para foto
+                const modalFoto = document.createElement('div');
+                modalFoto.style.cssText = `
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    background: rgba(0,0,0,0.95);
+                    z-index: 11000;
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    justify-content: center;
+                    cursor: pointer;
+                `;
+                
+                const dataFoto = new Date(foto.timestamp).toLocaleString('pt-BR');
+                
+                modalFoto.innerHTML = `
+                    <div style="position: absolute; top: 20px; right: 20px; color: white; font-size: 30px; cursor: pointer;">×</div>
+                    <img src="${foto.data}" style="max-width: 90%; max-height: 80vh; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.5);">
+                    <div style="color: white; margin-top: 20px; text-align: center;">
+                        <div style="font-size: 16px; font-weight: 600;">${foto.nome}</div>
+                        <div style="font-size: 14px; margin-top: 5px; opacity: 0.8;">
+                            ${(foto.tamanho / 1024).toFixed(1)}KB • ${dataFoto}
+                        </div>
+                        <button onclick="baixarFoto('${foto.data}', '${foto.nome}')" 
+                                style="margin-top: 15px; padding: 10px 20px; background: #2e7d32; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">
+                            📥 Baixar Foto
+                        </button>
+                    </div>
+                `;
+                
+                modalFoto.onclick = () => document.body.removeChild(modalFoto);
+                document.body.appendChild(modalFoto);
+                
+            } catch (error) {
+                console.error('Erro ao abrir foto:', error);
+            }
+        }
+        
+        // Baixar foto individual
+        function baixarFoto(dataUrl, nomeArquivo) {
+            const a = document.createElement('a');
+            a.href = dataUrl;
+            a.download = nomeArquivo;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+        
+        // Fechar modal
+        function fecharModal() {
+            document.getElementById('modalDetalhes').style.display = 'none';
+        }
+        
+        // Exportar todos os dados
+        async function exportarTodos() {
+            try {
+                const dados = await exportarTodosDados();
+                const blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `ematech_backup_${Date.now()}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                alert('Exportação concluída com sucesso!');
+            } catch (error) {
+                console.error('Erro ao exportar:', error);
+                alert('Erro ao exportar dados.');
+            }
+        }
+        
+        // Sincronizar todos
+        async function sincronizarTodos() {
+            if (!navigator.onLine) {
+                alert('Você está offline. Conecte-se à internet para sincronizar.');
+                return;
+            }
+            
+            if (confirm('Deseja sincronizar todos os dados pendentes?')) {
+                try {
+                    await sincronizarDados();
+                    await carregarEstatisticas();
+                    await carregarFormularios();
+                    alert('Sincronização concluída!');
+                } catch (error) {
+                    console.error('Erro na sincronização:', error);
+                    alert('Erro ao sincronizar dados.');
+                }
+            }
+        }
+        
+        // Limpar dados antigos
+        async function limparDados() {
+            const dias = prompt('Limpar dados sincronizados com mais de quantos dias?', '90');
+            if (dias && !isNaN(dias)) {
+                try {
+                    const deletados = await limparDadosAntigos(parseInt(dias));
+                    alert(`${deletados} registros antigos foram removidos.`);
+                    await carregarEstatisticas();
+                    await carregarFormularios();
+                } catch (error) {
+                    console.error('Erro ao limpar dados:', error);
+                    alert('Erro ao limpar dados antigos.');
+                }
+            }
+        }
+        
+        // Exportar formulário individual para Excel
+        async function exportarExcel(protocolo) {
+            try {
+                const form = await buscarFormulario(protocolo);
+                console.log('📊 Exportando formulário:', form);
+                
+                // Criar dados estruturados para Excel
+                const dados = [];
+                
+                // Cabeçalho do formulário
+                dados.push(['FORMULÁRIO DE PESQUISA - EMATER-RO']);
+                dados.push(['Protocolo:', form.protocolo]);
+                dados.push(['Data Início:', new Date(form.timestampInicio).toLocaleString('pt-BR')]);
+                dados.push(['Data Fim:', new Date(form.timestampFim).toLocaleString('pt-BR')]);
+                dados.push(['Duração:', `${form.duracaoMinutos} minutos`]);
+                dados.push(['Status Sincronização:', form.sincronizado ? 'Sincronizado' : 'Pendente']);
+                dados.push(['']); // Linha em branco
+                
+                // Geolocalização (se houver)
+                if (form.geolocalizacao && form.geolocalizacao.latitude) {
+                    dados.push(['GEOLOCALIZAÇÃO']);
+                    dados.push(['Latitude:', form.geolocalizacao.latitude]);
+                    dados.push(['Longitude:', form.geolocalizacao.longitude]);
+                    const precisao = Math.round(form.geolocalizacao.precisao);
+                    const precisaoTexto = precisao >= 1000 ? `${(precisao/1000).toFixed(1)}km` : `${precisao}m`;
+                    dados.push(['Precisão:', precisaoTexto]);
+                    if (form.geolocalizacao.altitude) {
+                        dados.push(['Altitude:', `${Math.round(form.geolocalizacao.altitude)}m`]);
+                    }
+                    dados.push(['Timestamp GPS:', new Date(form.geolocalizacao.timestamp).toLocaleString('pt-BR')]);
+                    dados.push(['Link Google Maps:', `https://www.google.com/maps?q=${form.geolocalizacao.latitude},${form.geolocalizacao.longitude}`]);
+                    dados.push(['']); // Linha em branco
+                } else if (form.geolocalizacao && form.geolocalizacao.erro) {
+                    dados.push(['GEOLOCALIZAÇÃO']);
+                    dados.push(['Status:', `Erro - ${form.geolocalizacao.erro}`]);
+                    dados.push(['']); // Linha em branco
+                }
+                
+                // Informações gerais do formulário
+                dados.push(['INFORMAÇÕES GERAIS']);
+                dados.push(['Consentimento:', form.consentimento || '']);
+                dados.push(['Atendimento EMATER:', form.atendimentoEmater || '']);
+                if (form.codigoEncerramento) {
+                    dados.push(['Código Encerramento:', form.codigoEncerramento]);
+                }
+                dados.push(['']); // Linha em branco
+                
+                // Iterar por todas as respostas dinamicamente
+                dados.push(['RESPOSTAS DO QUESTIONÁRIO']);
+                dados.push(['']); // Linha em branco
+                
+                // Mapeamento de nomes de campos para labels legíveis
+                const labels = {
+                    // Módulo I - Consentimento & Identificação
+                    'identificador_iniciais': 'Identificador (Iniciais)',
+                    'id_propriedade_sigater': 'ID Propriedade Sigater',
+                    'municipio': 'Município',
+                    'comunidade_localidade': 'Comunidade/Localidade',
+                    'atendimento_emater': 'Recebeu Atendimento EMATER 2023-2025',
+                    'consentimento': 'Consentimento para Participar',
+                    
+                    // Módulo II - Perfil & Exposição ao Serviço
+                    'sistema_produtivo': 'Principal Sistema Produtivo',
+                    'sistema_produtivo_outro_especificar': 'Outro Sistema Produtivo (Especificar)',
+                    'area_produtiva': 'Área Produtiva (ha)',
+                    'tempo_atendimento': 'Tempo de Atendimento EMATER',
+                    'organizacao_coletiva': 'Participação em Organização Coletiva',
+                    'publicos_prioritarios': 'Públicos Prioritários',
+                    'publicos_prioritarios_outro': 'Outros Públicos Prioritários',
+                    'canais_comercializacao': 'Canais de Comercialização',
+                    'canais_comercializacao_outros_especificar': 'Outros Canais de Comercialização',
+                    'documentacao': 'Documentação da Propriedade',
+                    
+                    // Módulo A - Efetividade
+                    'a1_pratica_sustentavel': 'Adotou Prática Sustentável',
+                    'a1_pratica_descricao': 'Descrição da Prática',
+                    'a1_motivo_nao': 'Motivo de Não Adoção',
+                    'a2_mudanca_produtividade': 'Mudança na Produtividade',
+                    'a3_mudanca_renda': 'Mudança na Renda',
+                    'a4_mudanca_qualidade': 'Mudança na Qualidade',
+                    'a5_mudanca_comercializacao': 'Mudança na Comercialização',
+                    'a6_satisfacao_geral': 'Satisfação Geral',
+                    'a7_satisfacao_tecnico': 'Satisfação com Técnico',
+                    'a8_satisfacao_orientacoes': 'Satisfação com Orientações',
+                    'a9_satisfacao_atendimento': 'Satisfação com Frequência de Atendimento',
+                    
+                    // Módulo B - Alcance (Públicos Prioritários)
+                    'b1_frequencia_atendimento': 'Frequência de Atendimento',
+                    'b2_acesso_recursos': 'Facilitou Acesso a Recursos',
+                    'b3_participacao_eventos': 'Participação em Eventos/Capacitações',
+                    
+                    // Módulo C - Capacidade de Inovação
+                    'c1_inovacao_tecnologica': 'Adotou Inovação Tecnológica',
+                    'c1_inovacao_descricao': 'Descrição da Inovação',
+                    'c1_motivo_nao': 'Motivo de Não Adoção de Inovação',
+                    'c2_conhecimento_tecnologias': 'Conhecimento sobre Novas Tecnologias',
+                    'c3_interesse_futuro': 'Interesse em Adotar Tecnologias Futuras',
+                    'c3_tecnologias_interesse': 'Tecnologias de Interesse',
+                    
+                    // Módulo D - Comercialização
+                    'd1_acesso_mercados': 'Acesso a Novos Mercados',
+                    'd1_mercados_acessados': 'Mercados Acessados',
+                    'd2_participacao_paa_pnae': 'Participação em PAA/PNAE',
+                    'd3_agregacao_valor': 'Agregação de Valor aos Produtos',
+                    'd3_forma_agregacao': 'Forma de Agregação de Valor',
+                    
+                    // Módulo E/VI - Fechamento & Metadados
+                    'e1_whatsapp': 'Possui WhatsApp',
+                    'e1_telefone_whatsapp': 'Telefone/WhatsApp',
+                    'e2_observacoes': 'Observações Finais',
+                    'e3_nome_aplicador': 'Nome do Aplicador',
+                    'e3_data_hora': 'Data/Hora de Aplicação',
+                    'e3_duracao': 'Duração da Entrevista',
+                    
+                    // Campos legados/alternativos
+                    'praticas_sustentaveis': 'Práticas Sustentáveis Adotadas',
+                    'praticas_adotadas': 'Práticas Adotadas',
+                    'praticas_adotadas_outras': 'Outras Práticas',
+                    'produtividade': 'Mudança na Produtividade',
+                    'renda': 'Mudança na Renda',
+                    'qualidade_produtos': 'Mudança na Qualidade',
+                    'comercializacao': 'Mudança na Comercialização',
+                    'satisfacao_geral': 'Satisfação Geral',
+                    'satisfacao_tecnico': 'Satisfação com Técnico',
+                    'satisfacao_orientacoes': 'Satisfação com Orientações',
+                    'satisfacao_atendimento': 'Satisfação com Atendimento',
+                    'frequencia_atendimento': 'Frequência de Atendimento',
+                    'inovacoes_tecnologicas': 'Inovações Tecnológicas',
+                    'inovacoes_adotadas': 'Inovações Adotadas',
+                    'inovacoes_adotadas_outras': 'Outras Inovações',
+                    'conhecimento_novas_tecnologias': 'Conhecimento sobre Novas Tecnologias',
+                    'tecnologias_interesse': 'Tecnologias de Interesse',
+                    'tecnologias_interesse_outras': 'Outras Tecnologias',
+                    'acesso_mercados': 'Acesso a Novos Mercados',
+                    'tipos_mercados': 'Tipos de Mercados',
+                    'tipos_mercados_outros': 'Outros Mercados',
+                    'participacao_paa_pnae': 'Participação em PAA/PNAE',
+                    'observacoes': 'Observações Adicionais',
+                    'nome_entrevistador': 'Nome do Entrevistador',
+                    'data_hora_entrevista': 'Data/Hora da Entrevista'
+                };
+                
+                // Adicionar todas as respostas
+                if (form.respostas) {
+                    for (const [campo, valor] of Object.entries(form.respostas)) {
+                        const label = labels[campo] || campo;
+                        let valorFormatado = valor;
+                        
+                        // Formatar valores especiais
+                        if (Array.isArray(valor)) {
+                            valorFormatado = valor.join(', ');
+                        } else if (typeof valor === 'boolean') {
+                            valorFormatado = valor ? 'Sim' : 'Não';
+                        } else if (valor === null || valor === undefined) {
+                            valorFormatado = '';
+                        }
+                        
+                        dados.push([label + ':', valorFormatado]);
+                    }
+                }
+                
+                // Converter para CSV
+                const csv = dados.map(row => {
+                    return row.map(cell => {
+                        // Escapar aspas e envolver em aspas se contiver vírgula
+                        const cellStr = String(cell || '');
+                        if (cellStr.includes(',') || cellStr.includes('"') || cellStr.includes('\n')) {
+                            return '"' + cellStr.replace(/"/g, '""') + '"';
+                        }
+                        return cellStr;
+                    }).join(',');
+                }).join('\n');
+                
+                // Adicionar BOM para UTF-8 (corrige acentuação no Excel)
+                const BOM = '\uFEFF';
+                const blob = new Blob([BOM + csv], { type: 'text/csv;charset=utf-8;' });
+                
+                // Download
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `formulario_${protocolo}_${Date.now()}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                console.log('✅ Formulário exportado para Excel com todas as respostas');
+                
+            } catch (error) {
+                console.error('Erro ao exportar para Excel:', error);
+                alert('Erro ao exportar formulário. Verifique o console.');
+            }
+        }
+        
+        // Exportar todos os formulários para Excel em um único arquivo
+        async function exportarTodosExcel() {
+            try {
+                const formularios = await listarFormularios();
+                
+                if (formularios.length === 0) {
+                    alert('Nenhum formulário para exportar.');
+                    return;
+                }
+                
+                // Mostrar mensagem de progresso
+                const originalText = event.target.textContent;
+                event.target.textContent = `⏳ Exportando ${formularios.length} formulários...`;
+                event.target.disabled = true;
+                
+                console.log(`📊 Exportando ${formularios.length} formulários para Excel...`);
+                
+                // Criar array de dados
+                const dados = [];
+                
+                // Cabeçalho do arquivo
+                dados.push(['FORMULÁRIOS DE PESQUISA - EMATER-RO']);
+                dados.push(['Total de Formulários:', formularios.length]);
+                dados.push(['Data Exportação:', new Date().toLocaleString('pt-BR')]);
+                dados.push(['']); // Linha em branco
+                dados.push(['']); // Linha em branco
+                
+                // Cabeçalho das colunas
+                const colunas = [
+                    'Protocolo',
+                    'Data Início',
+                    'Data Fim',
+                    'Duração (min)',
+                    'Município',
+                    'Comunidade',
+                    'Sistema Produtivo',
+                    'Área Produtiva',
+                    'Atendimento EMATER',
+                    'Consentimento',
+                    'Latitude',
+                    'Longitude',
+                    'Precisão GPS',
+                    'Práticas Sustentáveis',
+                    'Produtividade',
+                    'Renda',
+                    'Satisfação Geral',
+                    'Públicos Prioritários',
+                    'Canais Comercialização',
+                    'Sincronizado'
+                ];
+                dados.push(colunas);
+                
+                // Adicionar dados de cada formulário
+                for (const form of formularios) {
+                    const linha = [
+                        form.protocolo || '',
+                        form.timestampInicio ? new Date(form.timestampInicio).toLocaleString('pt-BR') : '',
+                        form.timestampFim ? new Date(form.timestampFim).toLocaleString('pt-BR') : '',
+                        form.duracaoMinutos || '',
+                        form.respostas?.municipio || '',
+                        form.respostas?.comunidade_localidade || '',
+                        form.respostas?.sistema_produtivo || '',
+                        form.respostas?.area_produtiva || '',
+                        form.atendimentoEmater || '',
+                        form.consentimento || '',
+                        form.geolocalizacao?.latitude?.toFixed(6) || '',
+                        form.geolocalizacao?.longitude?.toFixed(6) || '',
+                        form.geolocalizacao?.precisao ? `±${Math.round(form.geolocalizacao.precisao)}m` : '',
+                        Array.isArray(form.respostas?.praticas_sustentaveis) ? form.respostas.praticas_sustentaveis.join('; ') : form.respostas?.praticas_sustentaveis || '',
+                        form.respostas?.produtividade || '',
+                        form.respostas?.renda || '',
+                        form.respostas?.satisfacao_geral || '',
+                        Array.isArray(form.respostas?.publicos_prioritarios) ? form.respostas.publicos_prioritarios.join('; ') : '',
+                        Array.isArray(form.respostas?.canais_comercializacao) ? form.respostas.canais_comercializacao.join('; ') : '',
+                        form.sincronizado ? 'Sim' : 'Não'
+                    ];
+                    dados.push(linha);
+                }
+                
+                // Converter para CSV
+                const csv = dados.map(row => {
+                    return row.map(cell => {
+                        const cellStr = String(cell || '');
+                        if (cellStr.includes(',') || cellStr.includes('"') || cellStr.includes('\n')) {
+                            return '"' + cellStr.replace(/"/g, '""') + '"';
+                        }
+                        return cellStr;
+                    }).join(',');
+                }).join('\n');
+                
+                // Adicionar BOM para UTF-8
+                const BOM = '\uFEFF';
+                const blob = new Blob([BOM + csv], { type: 'text/csv;charset=utf-8;' });
+                
+                // Download
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                const timestamp = new Date().toISOString().split('T')[0];
+                a.download = `formularios_emater_${timestamp}_${formularios.length}registros.csv`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                console.log(`✅ ${formularios.length} formulários exportados para Excel`);
+                alert(`✅ ${formularios.length} formulários exportados com sucesso!\n\nArquivo: formularios_emater_${timestamp}_${formularios.length}registros.csv`);
+                
+                // Restaurar botão
+                event.target.textContent = originalText;
+                event.target.disabled = false;
+                
+            } catch (error) {
+                console.error('Erro ao exportar todos para Excel:', error);
+                alert('Erro ao exportar formulários. Verifique o console.');
+                // Restaurar botão em caso de erro
+                if (event && event.target) {
+                    event.target.textContent = originalText || '📥 EXPORTAR TODOS (EXCEL)';
+                    event.target.disabled = false;
+                }
+            }
+        }
+        
+        // Abrir página de relatórios
+        function abrirRelatorios() {
+            window.location.href = 'relatorios.html';
+        }
+        
+        // Voltar ao formulário
+        function voltarFormulario() {
+            window.location.href = 'index.html';
+        }
+        
+        // Fechar modal ao clicar fora
+        window.onclick = function(event) {
+            const modal = document.getElementById('modalDetalhes');
+            if (event.target == modal) {
+                fecharModal();
+            }
+        }
+    </script>
+</body>
+</html>

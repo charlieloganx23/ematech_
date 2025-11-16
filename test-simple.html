@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste Simples - Navegação</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .form-section {
+            display: none;
+            padding: 20px;
+            border: 2px solid #2e7d32;
+            border-radius: 8px;
+        }
+        .form-section.active {
+            display: block;
+        }
+        .question-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .radio-label {
+            display: block;
+            margin: 10px 0;
+            font-weight: normal;
+        }
+        button {
+            padding: 12px 24px;
+            background: #2e7d32;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #1b5e20;
+        }
+        #debug {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <h1>Teste de Navegação - Módulo I</h1>
+    
+    <form id="testForm">
+        <!-- Módulo I -->
+        <section class="form-section active" id="section-0">
+            <h2>Módulo I - Teste</h2>
+            
+            <div class="question-group">
+                <label>1. Nome (texto):</label>
+                <input type="text" name="nome" required>
+            </div>
+            
+            <div class="question-group">
+                <label>2. Município (texto):</label>
+                <input type="text" name="municipio" required>
+            </div>
+            
+            <div class="question-group">
+                <label>3. Atendimento Emater (radio):</label>
+                <label class="radio-label">
+                    <input type="radio" name="atendimento_emater" value="sim" required> Sim
+                </label>
+                <label class="radio-label">
+                    <input type="radio" name="atendimento_emater" value="nao"> Não
+                </label>
+            </div>
+            
+            <div class="question-group">
+                <label>4. Consentimento (radio):</label>
+                <label class="radio-label">
+                    <input type="radio" name="consentimento" value="sim" required> Sim
+                </label>
+                <label class="radio-label">
+                    <input type="radio" name="consentimento" value="nao"> Não
+                </label>
+            </div>
+            
+            <button type="button" onclick="testarAvanco()">PRÓXIMO MÓDULO</button>
+        </section>
+        
+        <!-- Módulo II -->
+        <section class="form-section" id="section-1">
+            <h2>Módulo II - Sucesso!</h2>
+            <p>✅ Você conseguiu avançar para o Módulo II!</p>
+            <button type="button" onclick="voltar()">Voltar</button>
+        </section>
+    </form>
+    
+    <div id="debug"></div>
+    
+    <script>
+        let currentSection = 0;
+        let formData = {
+            respostas: {}
+        };
+        
+        // Capturar mudanças
+        document.getElementById('testForm').addEventListener('change', function(e) {
+            const input = e.target;
+            const name = input.name;
+            
+            if (input.type === 'radio') {
+                formData.respostas[name] = input.value;
+            } else {
+                formData.respostas[name] = input.value;
+            }
+            
+            atualizarDebug();
+        });
+        
+        function testarAvanco() {
+            const section = document.getElementById('section-0');
+            
+            log('🔍 Testando avanço...');
+            log('📋 FormData:', JSON.stringify(formData, null, 2));
+            
+            // Validar
+            const requiredInputs = section.querySelectorAll('[required]');
+            let isValid = true;
+            let camposFaltando = [];
+            
+            requiredInputs.forEach(input => {
+                if (input.type === 'radio') {
+                    const radioGroup = section.querySelectorAll(`[name="${input.name}"]`);
+                    const isChecked = Array.from(radioGroup).some(radio => radio.checked);
+                    if (!isChecked) {
+                        isValid = false;
+                        camposFaltando.push(input.name);
+                    }
+                } else if (!input.value.trim()) {
+                    isValid = false;
+                    camposFaltando.push(input.name);
+                }
+            });
+            
+            if (!isValid) {
+                log('❌ VALIDAÇÃO FALHOU!');
+                log('📝 Campos faltando:', camposFaltando.join(', '));
+                alert('Preencha todos os campos obrigatórios!\n\nFaltando: ' + camposFaltando.join(', '));
+                return;
+            }
+            
+            log('✅ VALIDAÇÃO PASSOU!');
+            
+            // Verificar valores
+            const atendimento = formData.respostas.atendimento_emater;
+            const consentimento = formData.respostas.consentimento;
+            
+            log('🔍 Atendimento:', atendimento);
+            log('🔍 Consentimento:', consentimento);
+            
+            if (atendimento === 'nao' || consentimento === 'nao') {
+                log('⚠️ Usuário inelegível ou recusou');
+                alert('Formulário encerrado (teste)');
+                return;
+            }
+            
+            // Avançar
+            log('🚀 AVANÇANDO PARA MÓDULO II');
+            document.getElementById('section-0').classList.remove('active');
+            document.getElementById('section-1').classList.add('active');
+            currentSection = 1;
+        }
+        
+        function voltar() {
+            document.getElementById('section-1').classList.remove('active');
+            document.getElementById('section-0').classList.add('active');
+            currentSection = 0;
+            atualizarDebug();
+        }
+        
+        function log(msg, data = '') {
+            console.log(msg, data);
+            atualizarDebug();
+        }
+        
+        function atualizarDebug() {
+            const debug = document.getElementById('debug');
+            debug.innerHTML = `DEBUG INFO:
+━━━━━━━━━━━━━━━━━━━━━━
+Seção Atual: ${currentSection}
+FormData: ${JSON.stringify(formData, null, 2)}
+━━━━━━━━━━━━━━━━━━━━━━
+Abra o Console (F12) para logs completos`;
+        }
+        
+        atualizarDebug();
+    </script>
+</body>
+</html>

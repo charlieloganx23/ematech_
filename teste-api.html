@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧪 Teste Rápido - API EMATECH</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+        
+        .test-grid {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .test-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .test-card h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .test-card .icon {
+            font-size: 1.5em;
+        }
+        
+        .test-card button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: transform 0.2s;
+            font-weight: 500;
+        }
+        
+        .test-card button:hover {
+            transform: translateY(-2px);
+        }
+        
+        .test-card button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            overflow-x: auto;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .result.success {
+            background: #e8f5e9;
+            border: 2px solid #4caf50;
+            color: #2e7d32;
+        }
+        
+        .result.error {
+            background: #ffebee;
+            border: 2px solid #f44336;
+            color: #c62828;
+        }
+        
+        .result.info {
+            background: #e3f2fd;
+            border: 2px solid #2196f3;
+            color: #1565c0;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+        
+        .status-badge.online {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .status-badge.offline {
+            background: #ffebee;
+            color: #c62828;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .url-info {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧪 Teste Rápido da API</h1>
+            <p>Sistema EMATECH - EMATER-RO</p>
+            <div id="api-url" class="url-info"></div>
+        </div>
+
+        <div class="test-grid">
+            <!-- Teste 1: Conexão MySQL -->
+            <div class="test-card">
+                <h2><span class="icon">🗄️</span> Teste 1: Conexão MySQL</h2>
+                <p>Verifica se o banco de dados está conectado e se as tabelas existem.</p>
+                <button onclick="testarMySQL()" id="btn-mysql">🔍 Testar Conexão</button>
+                <div id="result-mysql"></div>
+            </div>
+
+            <!-- Teste 2: API Estatísticas -->
+            <div class="test-card">
+                <h2><span class="icon">📊</span> Teste 2: API Estatísticas</h2>
+                <p>Testa o endpoint GET /api/estatisticas.php</p>
+                <button onclick="testarEstatisticas()" id="btn-stats">📈 Buscar Estatísticas</button>
+                <div id="result-stats"></div>
+            </div>
+
+            <!-- Teste 3: API Listar -->
+            <div class="test-card">
+                <h2><span class="icon">📋</span> Teste 3: API Listar</h2>
+                <p>Testa o endpoint GET /api/listar.php</p>
+                <button onclick="testarListar()" id="btn-list">📄 Listar Formulários</button>
+                <div id="result-list"></div>
+            </div>
+
+            <!-- Teste 4: API Sync (Mock) -->
+            <div class="test-card">
+                <h2><span class="icon">🔄</span> Teste 4: API Sincronização</h2>
+                <p>Testa o endpoint POST /api/sync.php com dados de exemplo</p>
+                <button onclick="testarSync()" id="btn-sync">💾 Enviar Teste</button>
+                <div id="result-sync"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Detectar URL da API
+        const API_BASE = window.location.origin + '/ematech/api';
+        document.getElementById('api-url').textContent = 'API Base URL: ' + API_BASE;
+
+        // Função auxiliar para mostrar resultado
+        function mostrarResultado(elementId, tipo, mensagem, dados = null) {
+            const element = document.getElementById(elementId);
+            
+            let html = `<div class="result ${tipo}">`;
+            html += `<strong>${mensagem}</strong>`;
+            
+            if (dados) {
+                html += `<pre>${JSON.stringify(dados, null, 2)}</pre>`;
+            }
+            
+            html += '</div>';
+            element.innerHTML = html;
+        }
+
+        // Teste 1: MySQL
+        async function testarMySQL() {
+            const btn = document.getElementById('btn-mysql');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span> Testando...';
+
+            try {
+                const response = await fetch(window.location.origin + '/ematech/test-db.php');
+                const html = await response.text();
+                
+                if (html.includes('Conexão Estabelecida')) {
+                    mostrarResultado('result-mysql', 'success', 
+                        '✅ Conexão MySQL OK!', 
+                        'Banco conectado e tabelas criadas. Veja detalhes abrindo test-db.php');
+                } else {
+                    mostrarResultado('result-mysql', 'error', 
+                        '❌ Erro na conexão', 
+                        'Verifique se o MySQL está rodando e se o banco foi criado');
+                }
+            } catch (error) {
+                mostrarResultado('result-mysql', 'error', 
+                    '❌ Erro ao testar', 
+                    error.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🔍 Testar Conexão';
+            }
+        }
+
+        // Teste 2: Estatísticas
+        async function testarEstatisticas() {
+            const btn = document.getElementById('btn-stats');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span> Carregando...';
+
+            try {
+                const response = await fetch(`${API_BASE}/estatisticas.php`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    mostrarResultado('result-stats', 'success', 
+                        '✅ API Estatísticas OK!', 
+                        data);
+                } else {
+                    mostrarResultado('result-stats', 'error', 
+                        '❌ API retornou erro', 
+                        data);
+                }
+            } catch (error) {
+                mostrarResultado('result-stats', 'error', 
+                    '❌ Erro ao chamar API', 
+                    error.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '📈 Buscar Estatísticas';
+            }
+        }
+
+        // Teste 3: Listar
+        async function testarListar() {
+            const btn = document.getElementById('btn-list');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span> Carregando...';
+
+            try {
+                const response = await fetch(`${API_BASE}/listar.php?limit=5`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    mostrarResultado('result-list', 'success', 
+                        `✅ API Listar OK! (${data.data.total} formulários)`, 
+                        data);
+                } else {
+                    mostrarResultado('result-list', 'error', 
+                        '❌ API retornou erro', 
+                        data);
+                }
+            } catch (error) {
+                mostrarResultado('result-list', 'error', 
+                    '❌ Erro ao chamar API', 
+                    error.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '📄 Listar Formulários';
+            }
+        }
+
+        // Teste 4: Sync
+        async function testarSync() {
+            const btn = document.getElementById('btn-sync');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading"></span> Enviando...';
+
+            // Dados de teste
+            const dadosTeste = {
+                protocolo: 'EMATER-2025-TEST',
+                timestamp_inicio: new Date().toISOString().slice(0, 19).replace('T', ' '),
+                timestamp_fim: new Date().toISOString().slice(0, 19).replace('T', ' '),
+                duracao_minutos: 5,
+                identificador_iniciais: 'TESTE',
+                municipio: 'Porto Velho',
+                comunidade_localidade: 'Teste API',
+                latitude: -8.761944,
+                longitude: -63.904167,
+                gps_precisao: 10.5,
+                respostas: {
+                    teste: 'Formulário de teste da API',
+                    timestamp: new Date().toISOString()
+                },
+                status: 'completo',
+                fotos: []
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/sync.php`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(dadosTeste)
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    mostrarResultado('result-sync', 'success', 
+                        '✅ Sincronização OK! Formulário salvo no MySQL', 
+                        data);
+                } else {
+                    mostrarResultado('result-sync', 'error', 
+                        '❌ API retornou erro', 
+                        data);
+                }
+            } catch (error) {
+                mostrarResultado('result-sync', 'error', 
+                    '❌ Erro ao enviar para API', 
+                    error.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '💾 Enviar Teste';
+            }
+        }
+
+        // Executar teste inicial ao carregar
+        window.addEventListener('load', () => {
+            console.log('🧪 Página de teste carregada');
+            console.log('📍 API Base URL:', API_BASE);
+        });
+    </script>
+</body>
+</html>

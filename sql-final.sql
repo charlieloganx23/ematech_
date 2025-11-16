@@ -1,0 +1,75 @@
+﻿-- SCRIPT SIMPLIFICADO: Apenas adiciona colunas que NÃO existem
+USE ematech_db;
+
+-- Desabilitar mensagens de aviso
+SET SQL_NOTES = 0;
+
+-- Adicionar TODAS as colunas de uma vez
+-- MySQL vai ignorar as que já existem e adicionar apenas as novas
+ALTER TABLE formularios
+  ADD COLUMN IF NOT EXISTS sistema_produtivo VARCHAR(50) NULL,
+  ADD COLUMN IF NOT EXISTS sistema_produtivo_outro VARCHAR(200) NULL,
+  ADD COLUMN IF NOT EXISTS area_produtiva VARCHAR(20) NULL,
+  ADD COLUMN IF NOT EXISTS tempo_atendimento VARCHAR(20) NULL,
+  ADD COLUMN IF NOT EXISTS organizacao_coletiva VARCHAR(50) NULL,
+  ADD COLUMN IF NOT EXISTS publicos_prioritarios TEXT NULL,
+  ADD COLUMN IF NOT EXISTS canais_comercializacao TEXT NULL,
+  ADD COLUMN IF NOT EXISTS canais_comercializacao_outros VARCHAR(200) NULL,
+  ADD COLUMN IF NOT EXISTS documentacao TEXT NULL,
+  ADD COLUMN IF NOT EXISTS mudanca_producao VARCHAR(20) NULL,
+  ADD COLUMN IF NOT EXISTS mudanca_qualidade VARCHAR(20) NULL,
+  ADD COLUMN IF NOT EXISTS mudanca_vendas VARCHAR(20) NULL,
+  ADD COLUMN IF NOT EXISTS a1_pratica_sustentavel ENUM('sim','nao') NULL,
+  ADD COLUMN IF NOT EXISTS a2_praticas TEXT NULL,
+  ADD COLUMN IF NOT EXISTS a3_ano_inicio VARCHAR(4) NULL,
+  ADD COLUMN IF NOT EXISTS a4_contribuicao_emater VARCHAR(10) NULL,
+  ADD COLUMN IF NOT EXISTS a5_motivo_nao_adocao TEXT NULL,
+  ADD COLUMN IF NOT EXISTS a6_produtividade_antes DECIMAL(10,2) NULL,
+  ADD COLUMN IF NOT EXISTS a6_produtividade_antes_ns ENUM('sim') NULL,
+  ADD COLUMN IF NOT EXISTS a6_produtividade_atual DECIMAL(10,2) NULL,
+  ADD COLUMN IF NOT EXISTS a6_produtividade_atual_ns ENUM('sim') NULL,
+  ADD COLUMN IF NOT EXISTS a7_renda_antes VARCHAR(20) NULL,
+  ADD COLUMN IF NOT EXISTS a7_renda_atual VARCHAR(20) NULL,
+  ADD COLUMN IF NOT EXISTS a8_condicoes_trabalho VARCHAR(10) NULL,
+  ADD COLUMN IF NOT EXISTS a9_atribui_emater VARCHAR(10) NULL,
+  ADD COLUMN IF NOT EXISTS a10_reducao_perdas ENUM('sim','nao') NULL,
+  ADD COLUMN IF NOT EXISTS a10_estimativa_reducao VARCHAR(10) NULL,
+  ADD COLUMN IF NOT EXISTS a11_agregacao_valor ENUM('sim','nao') NULL,
+  ADD COLUMN IF NOT EXISTS a11_tipos_agregacao TEXT NULL,
+  ADD COLUMN IF NOT EXISTS a12_efeito_preco VARCHAR(20) NULL,
+  ADD COLUMN IF NOT EXISTS a13_insercao_mercados TEXT NULL,
+  ADD COLUMN IF NOT EXISTS a14_dificuldades TEXT NULL,
+  ADD COLUMN IF NOT EXISTS a15_satisfacao_geral VARCHAR(10) NULL,
+  ADD COLUMN IF NOT EXISTS b1_mudou_percepcao ENUM('sim','nao') NULL,
+  ADD COLUMN IF NOT EXISTS b2_acesso_politicas TEXT NULL,
+  ADD COLUMN IF NOT EXISTS b3_apoio_politicas ENUM('sim','nao') NULL,
+  ADD COLUMN IF NOT EXISTS b3_como_apoio TEXT NULL,
+  ADD COLUMN IF NOT EXISTS c1_servicos_buscados TEXT NULL,
+  ADD COLUMN IF NOT EXISTS c2_encaminhamento_formal ENUM('sim','nao') NULL,
+  ADD COLUMN IF NOT EXISTS c3_intermediacao ENUM('sim','nao') NULL,
+  ADD COLUMN IF NOT EXISTS c4_acompanhamento VARCHAR(10) NULL,
+  ADD COLUMN IF NOT EXISTS c5_sem_emater VARCHAR(10) NULL,
+  ADD COLUMN IF NOT EXISTS c6_mecanismos TEXT NULL,
+  ADD COLUMN IF NOT EXISTS c7_tempo_atendimento_ponte VARCHAR(30) NULL,
+  ADD COLUMN IF NOT EXISTS c8_apoio_pendencias TEXT NULL,
+  ADD COLUMN IF NOT EXISTS c9_clareza_papeis VARCHAR(10) NULL,
+  ADD COLUMN IF NOT EXISTS c10_mensagens_divergentes VARCHAR(20) NULL,
+  ADD COLUMN IF NOT EXISTS c11_material_roteiro ENUM('sim','nao') NULL,
+  ADD COLUMN IF NOT EXISTS c12_resultados TEXT NULL,
+  ADD COLUMN IF NOT EXISTS c13_satisfacao_ponte VARCHAR(10) NULL,
+  ADD COLUMN IF NOT EXISTS d1_desempenho_tecnico DECIMAL(10,2) NULL,
+  ADD COLUMN IF NOT EXISTS d2_custo_producao DECIMAL(10,2) NULL,
+  ADD COLUMN IF NOT EXISTS d3_preco_leite DECIMAL(10,2) NULL,
+  ADD COLUMN IF NOT EXISTS d4_qualidade_antes VARCHAR(20) NULL,
+  ADD COLUMN IF NOT EXISTS d4_qualidade_atual VARCHAR(20) NULL,
+  ADD COLUMN IF NOT EXISTS d5_participou_foruns ENUM('sim','nao') NULL,
+  ADD COLUMN IF NOT EXISTS d6_beneficios_foruns TEXT NULL,
+  ADD COLUMN IF NOT EXISTS d7_sugestoes_melhorias TEXT NULL,
+  ADD COLUMN IF NOT EXISTS e1_autoriza_contato ENUM('sim','nao') NULL,
+  ADD COLUMN IF NOT EXISTS e2_telefone_contato VARCHAR(20) NULL,
+  ADD COLUMN IF NOT EXISTS e2_email_contato VARCHAR(100) NULL,
+  ADD COLUMN IF NOT EXISTS e3_nome_aplicador VARCHAR(100) NULL;
+
+SET SQL_NOTES = 1;
+
+SELECT 'Script executado com sucesso!' as resultado;

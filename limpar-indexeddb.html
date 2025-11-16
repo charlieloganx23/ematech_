@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Limpar IndexedDB - EMATECH</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+        button {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px 5px;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #c0392b;
+        }
+        button.success {
+            background: #27ae60;
+        }
+        button.success:hover {
+            background: #229954;
+        }
+        #resultado {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+        }
+        #resultado.sucesso {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        #resultado.erro {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        #resultado.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        .info-box {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            border-left: 4px solid #ffc107;
+        }
+        .stats {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .stats p {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🗑️ Limpar IndexedDB</h1>
+        
+        <div class="info-box">
+            <strong>⚠️ Atenção:</strong> Esta ação irá apagar todos os formulários pendentes de sincronização.
+            Use apenas para limpar dados de teste.
+        </div>
+
+        <div class="stats" id="stats">
+            <h3>Dados Atuais:</h3>
+            <p><strong>Formulários:</strong> <span id="count-formularios">Carregando...</span></p>
+            <p><strong>Fila de Sync:</strong> <span id="count-fila">Carregando...</span></p>
+        </div>
+
+        <button onclick="verificarDados()">🔄 Atualizar Contadores</button>
+        <button onclick="limparTudo()">🗑️ Limpar Tudo</button>
+        <button class="success" onclick="location.href='index.html'">📝 Criar Novo Formulário</button>
+
+        <div id="resultado"></div>
+    </div>
+
+    <script src="db.js"></script>
+    <script src="sync.js"></script>
+    <script>
+        let db;
+
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', async function() {
+            try {
+                db = await initDB();
+                await verificarDados();
+            } catch (error) {
+                mostrarResultado('Erro ao inicializar banco de dados: ' + error.message, 'erro');
+            }
+        });
+
+        // Verificar dados
+        async function verificarDados() {
+            try {
+                const formularios = await listarFormularios();
+                const fila = await listarFilaSync();
+
+                document.getElementById('count-formularios').textContent = formularios.length;
+                document.getElementById('count-fila').textContent = fila.length;
+
+                if (formularios.length === 0 && fila.length === 0) {
+                    mostrarResultado('✓ IndexedDB está vazio', 'sucesso');
+                }
+            } catch (error) {
+                mostrarResultado('Erro ao verificar dados: ' + error.message, 'erro');
+            }
+        }
+
+        // Limpar tudo
+        async function limparTudo() {
+            if (!confirm('Tem certeza que deseja apagar TODOS os dados? Esta ação não pode ser desfeita.')) {
+                return;
+            }
+
+            try {
+                // Listar todos os formulários
+                const formularios = await listarFormularios();
+                const fila = await listarFilaSync();
+
+                let deletados = 0;
+
+                // Deletar formulários
+                for (const form of formularios) {
+                    await deletarFormulario(form.protocolo);
+                    deletados++;
+                }
+
+                // Limpar fila
+                for (const item of fila) {
+                    await removerFilaSync(item.id);
+                }
+
+                await verificarDados();
+                mostrarResultado(`✓ Sucesso! ${deletados} formulários e ${fila.length} itens da fila foram removidos.`, 'sucesso');
+                
+                console.log('IndexedDB limpo com sucesso');
+            } catch (error) {
+                mostrarResultado('Erro ao limpar dados: ' + error.message, 'erro');
+                console.error(error);
+            }
+        }
+
+        // Mostrar resultado
+        function mostrarResultado(mensagem, tipo) {
+            const div = document.getElementById('resultado');
+            div.textContent = mensagem;
+            div.className = tipo;
+            div.style.display = 'block';
+
+            if (tipo === 'sucesso') {
+                setTimeout(() => {
+                    div.style.display = 'none';
+                }, 5000);
+            }
+        }
+
+        const request = indexedDB.open('EmatechDB', 1);
+        request.onsuccess = async function(event) {
+            const db = event.target.result;
+            const tx1 = db.transaction(['formularios'], 'readwrite');
+            const store1 = tx1.objectStore('formularios');
+            await store1.clear();
+            const tx2 = db.transaction(['filaSync'], 'readwrite');
+            const store2 = tx2.objectStore('filaSync');
+            await store2.clear();
+            console.log('✅ IndexedDB limpo!');
+            alert('IndexedDB limpo! Pressione F5 para continuar.');
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,1679 @@
+// Estado do formulário
+let currentSection = 0;
+let formData = {
+    consentimento: null,
+    atendimentoEmater: null,
+    codigoEncerramento: null,
+    timestampInicio: new Date().toISOString(),
+    timestampFim: null,
+    protocolo: null,
+    habilitarModuloD: false, // Flag para Módulo D (Q10)
+    habilitarModuloB: false, // Flag para Módulo B (Q9 - públicos prioritários)
+    geolocalizacao: null, // Armazena dados de GPS
+    fotos: [], // Array de fotos em base64
+    respostas: {}
+};
+
+// Inicialização
+document.addEventListener('DOMContentLoaded', async function() {
+    console.log('🚀 Iniciando sistema EMATECH...');
+    
+    // Inicializar banco de dados
+    try {
+        await initDB();
+        console.log('✅ Sistema pronto com IndexedDB');
+    } catch (error) {
+        console.error('❌ Erro ao inicializar banco:', error);
+        alert('Erro ao inicializar sistema de armazenamento. Algumas funcionalidades podem não funcionar.');
+    }
+    
+    // Registrar Service Worker
+    await registrarServiceWorker();
+    
+    // Inicializar sincronização
+    initSync();
+    
+    // Inicializar formulário
+    initializeForm();
+    updateProgressBar();
+    setupEventListeners();
+    
+    // Atualizar contador de sessão
+    atualizarContadorSessao();
+    
+    // Capturar GPS assim que a página carregar
+    console.log('🌍 Tentando capturar geolocalização...');
+    setTimeout(() => {
+        capturarGeolocalizacao();
+    }, 500); // Pequeno delay para garantir que o DOM esteja completamente carregado
+});
+
+// Atualizar contador de questionários aplicados na sessão
+function atualizarContadorSessao() {
+    const contador = sessionStorage.getItem('ematech_contador_sessao') || '0';
+    const elemento = document.getElementById('contador-questionarios');
+    if (elemento) {
+        elemento.textContent = contador;
+    }
+}
+
+// Incrementar contador de sessão
+function incrementarContadorSessao() {
+    const contador = parseInt(sessionStorage.getItem('ematech_contador_sessao') || '0');
+    sessionStorage.setItem('ematech_contador_sessao', (contador + 1).toString());
+    atualizarContadorSessao();
+}
+
+// ========== GEOLOCALIZAÇÃO ==========
+
+let watchId = null;
+let melhorPosicao = null;
+let tentativasGPS = 0;
+const PRECISAO_ALVO = 500; // Meta: precisão de até 500m (mais rápido)
+const MAX_TENTATIVAS = 3; // Máximo de tentativas (reduzido)
+const TIMEOUT_TOTAL = 15000; // 15 segundos no total (mais rápido)
+
+// Capturar geolocalização GPS com refinamento progressivo
+function capturarGeolocalizacao() {
+    const geoStatus = document.getElementById('geo-status');
+    
+    console.log('🌍 Iniciando captura de GPS com refinamento progressivo...');
+    
+    if (!navigator.geolocation) {
+        console.error('❌ Geolocalização não suportada pelo navegador');
+        if (geoStatus) {
+            geoStatus.innerHTML = '<span style="color: #f57c00;">📍 GPS não disponível neste navegador</span>';
+        }
+        formData.geolocalizacao = {
+            erro: 'Navegador não suporta geolocalização',
+            timestamp: new Date().toISOString()
+        };
+        return;
+    }
+    
+    // Resetar variáveis
+    melhorPosicao = null;
+    tentativasGPS = 0;
+    
+    if (geoStatus) {
+        geoStatus.innerHTML = `
+            <span style="color: #1976d2;">📍 Refinando GPS...</span>
+            <div style="font-size: 11px; margin-top: 3px;">🔄 Em segundo plano (opcional) - você pode continuar</div>
+        `;
+    }
+    
+    console.log('📡 Usando watchPosition para refinamento contínuo...');
+    
+    // Configuração otimizada para máxima precisão
+    const options = {
+        enableHighAccuracy: true, // SEMPRE usar alta precisão
+        timeout: 5000, // Timeout de 5s por tentativa (mais rápido)
+        maximumAge: 0 // NUNCA usar cache
+    };
+    
+    // Timeout geral
+    const timeoutGeral = setTimeout(() => {
+        if (watchId !== null) {
+            navigator.geolocation.clearWatch(watchId);
+            watchId = null;
+            console.log('⏱️ Timeout geral atingido');
+            finalizarCaptura();
+        }
+    }, TIMEOUT_TOTAL);
+    
+    // Usar watchPosition para monitoramento contínuo
+    watchId = navigator.geolocation.watchPosition(
+        (position) => {
+            tentativasGPS++;
+            const precisao = position.coords.accuracy;
+            
+            console.log(`📍 Posição ${tentativasGPS}: Precisão ±${Math.round(precisao)}m`);
+            
+            // Atualizar status visual
+            if (geoStatus) {
+                const precisaoTexto = precisao >= 1000 ? `${(precisao/1000).toFixed(1)}km` : `${Math.round(precisao)}m`;
+                geoStatus.innerHTML = `
+                    <span style="color: #1976d2;">📍 Refinando GPS...</span>
+                    <div style="font-size: 11px; margin-top: 3px;">
+                        Tentativa ${tentativasGPS}/${MAX_TENTATIVAS} - Atual: ±${precisaoTexto}<br>
+                        <span style="color: #666;">🔄 Captura em segundo plano - você pode continuar</span>
+                    </div>
+                `;
+            }
+            
+            // Guardar se for a melhor posição até agora
+            if (!melhorPosicao || precisao < melhorPosicao.coords.accuracy) {
+                melhorPosicao = position;
+                console.log(`✅ Nova melhor posição! Precisão: ±${Math.round(precisao)}m`);
+            }
+            
+            // Parar se atingiu precisão alvo ou máximo de tentativas
+            if (precisao <= PRECISAO_ALVO || tentativasGPS >= MAX_TENTATIVAS) {
+                clearTimeout(timeoutGeral);
+                navigator.geolocation.clearWatch(watchId);
+                watchId = null;
+                
+                if (precisao <= PRECISAO_ALVO) {
+                    console.log(`🎯 Precisão alvo atingida! ±${Math.round(precisao)}m`);
+                } else {
+                    console.log(`⚠️ Máximo de tentativas atingido. Usando melhor posição disponível.`);
+                }
+                
+                finalizarCaptura();
+            }
+        },
+        (error) => {
+            console.error('❌ Erro ao capturar GPS:', error);
+            
+            clearTimeout(timeoutGeral);
+            if (watchId !== null) {
+                navigator.geolocation.clearWatch(watchId);
+                watchId = null;
+            }
+            
+            let mensagemErro = 'Não foi possível obter localização';
+            
+            switch(error.code) {
+                case error.PERMISSION_DENIED:
+                    mensagemErro = 'Permissão negada';
+                    console.warn('⚠️ Usuário negou permissão de localização');
+                    break;
+                case error.POSITION_UNAVAILABLE:
+                    mensagemErro = 'Sinal GPS indisponível';
+                    console.warn('⚠️ Posição geográfica indisponível');
+                    break;
+                case error.TIMEOUT:
+                    mensagemErro = 'Tempo esgotado';
+                    console.warn('⚠️ Timeout ao obter localização');
+                    // Se temos alguma posição, usar ela
+                    if (melhorPosicao) {
+                        console.log('ℹ️ Usando melhor posição disponível antes do timeout');
+                        finalizarCaptura();
+                        return;
+                    }
+                    break;
+            }
+            
+            formData.geolocalizacao = {
+                erro: mensagemErro,
+                detalheTecnico: error.message,
+                codigoErro: error.code,
+                timestamp: new Date().toISOString()
+            };
+            
+            atualizarStatusGPS(false, mensagemErro);
+        },
+        options
+    );
+}
+
+// Finalizar captura com a melhor posição obtida
+function finalizarCaptura() {
+    if (!melhorPosicao) {
+        console.error('❌ Nenhuma posição válida foi obtida');
+        atualizarStatusGPS(false, 'Nenhum sinal GPS obtido');
+        return;
+    }
+    
+    const position = melhorPosicao;
+    const precisao = Math.round(position.coords.accuracy);
+    
+    formData.geolocalizacao = {
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude,
+        precisao: position.coords.accuracy,
+        altitude: position.coords.altitude,
+        altitudePrecisao: position.coords.altitudeAccuracy,
+        heading: position.coords.heading,
+        velocidade: position.coords.speed,
+        timestamp: new Date(position.timestamp).toISOString(),
+        tentativas: tentativasGPS
+    };
+    
+    console.log('✅ GPS finalizado!', formData.geolocalizacao);
+    console.log(`📊 Precisão final: ±${precisao}m após ${tentativasGPS} tentativas`);
+    
+    atualizarStatusGPS(true);
+}
+
+// Atualizar indicador de status do GPS
+function atualizarStatusGPS(sucesso, mensagemErro = null) {
+    const geoStatus = document.getElementById('geo-status');
+    if (!geoStatus) {
+        console.warn('⚠️ Elemento geo-status não encontrado no DOM');
+        return;
+    }
+    
+    if (sucesso && formData.geolocalizacao) {
+        const lat = formData.geolocalizacao.latitude.toFixed(6);
+        const lng = formData.geolocalizacao.longitude.toFixed(6);
+        const precisao = Math.round(formData.geolocalizacao.precisao);
+        
+        // Determinar qualidade do sinal baseado na precisão
+        let qualidade = '';
+        let corPrecisao = '#666';
+        let dica = '';
+        
+        if (precisao < 20) {
+            qualidade = 'Excelente';
+            corPrecisao = '#2e7d32';
+            dica = '';
+        } else if (precisao < 50) {
+            qualidade = 'Boa';
+            corPrecisao = '#388e3c';
+            dica = '';
+        } else if (precisao < 100) {
+            qualidade = 'Moderada';
+            corPrecisao = '#f57c00';
+            dica = '<div style="font-size: 10px; color: #f57c00; margin-top: 2px;">💡 Mova-se para área aberta</div>';
+        } else if (precisao < 1000) {
+            qualidade = 'Baixa';
+            corPrecisao = '#e64a19';
+            dica = '<div style="font-size: 10px; color: #e64a19; margin-top: 2px;">💡 Vá para perto de janela/área externa</div>';
+        } else {
+            qualidade = 'Muito Baixa';
+            corPrecisao = '#d32f2f';
+            dica = '<div style="font-size: 10px; color: #d32f2f; margin-top: 2px;">⚠️ GPS usando apenas Wi-Fi/IP<br>Ative GPS e vá para área aberta</div>';
+        }
+        
+        // Formatar precisão de forma legível
+        let precisaoTexto = '';
+        if (precisao >= 1000) {
+            precisaoTexto = `${(precisao / 1000).toFixed(1)}km`;
+        } else {
+            precisaoTexto = `${precisao}m`;
+        }
+        
+        geoStatus.innerHTML = `
+            <span style="color: #2e7d32; font-weight: 600;">
+                ✅ GPS Capturado
+            </span>
+            <div style="font-size: 11px; color: ${corPrecisao}; margin-top: 3px; font-weight: 500;">
+                📍 ±${precisaoTexto} (${qualidade})
+            </div>
+            ${dica}
+            ${precisao > 200 ? '<button onclick="recapturarGPS()" style="background: #1976d2; color: white; border: none; padding: 3px 6px; border-radius: 3px; cursor: pointer; font-size: 10px; margin-top: 3px;">🔄 Refinar</button>' : ''}
+        `;
+        
+        console.log(`✅ Status GPS atualizado: SUCESSO - Precisão: ${precisaoTexto} (${qualidade})`);
+        console.log(`   Coordenadas: ${lat}, ${lng}`);
+        
+        // Alerta se precisão muito baixa
+        if (precisao > 500) {
+            console.warn(`⚠️ Precisão baixa (${precisaoTexto}). Considere: 1) Ir para área aberta 2) Ativar GPS no dispositivo 3) Aguardar alguns segundos`);
+        }
+    } else {
+        geoStatus.innerHTML = `
+            <span style="color: #d32f2f;">
+                ⚠️ ${mensagemErro || 'GPS não capturado'}
+            </span>
+            <div style="font-size: 11px; margin-top: 3px;">
+                <button onclick="recapturarGPS()" style="background: #1976d2; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 11px;">
+                    🔄 Tentar Novamente
+                </button>
+            </div>
+        `;
+        
+        console.log('⚠️ Status GPS atualizado: ERRO -', mensagemErro);
+    }
+}
+
+// Tentar recapturar GPS
+function recapturarGPS() {
+    console.log('🔄 Tentando recapturar GPS manualmente...');
+    
+    // Parar watch anterior se existir
+    if (watchId !== null) {
+        navigator.geolocation.clearWatch(watchId);
+        watchId = null;
+    }
+    
+    // Resetar e tentar novamente
+    melhorPosicao = null;
+    tentativasGPS = 0;
+    capturarGeolocalizacao();
+}
+
+// ========== FIM GEOLOCALIZAÇÃO ==========
+
+// Configurar event listeners
+function setupEventListeners() {
+    // Salvar dados do formulário em tempo real
+    document.getElementById('surveyForm').addEventListener('change', function(e) {
+        const input = e.target;
+        const name = input.name;
+        
+        // Salvar no formData.respostas
+        if (input.type === 'radio') {
+            formData.respostas[name] = input.value;
+            
+            // Casos especiais para compatibilidade
+            if (name === 'consentimento') {
+                formData.consentimento = input.value;
+            }
+            if (name === 'atendimento_emater') {
+                formData.atendimentoEmater = input.value;
+            }
+        } else if (input.type === 'checkbox') {
+            if (!formData.respostas[name]) {
+                formData.respostas[name] = [];
+            }
+            if (input.checked) {
+                if (!formData.respostas[name].includes(input.value)) {
+                    formData.respostas[name].push(input.value);
+                }
+            } else {
+                formData.respostas[name] = formData.respostas[name].filter(v => v !== input.value);
+            }
+            
+            // Roteamento Módulo D (Q10 - canais de comercialização)
+            if (name === 'canais_comercializacao') {
+                const canaisSelecionados = formData.respostas[name] || [];
+                const apenasAutoconsumo = canaisSelecionados.length === 1 && canaisSelecionados[0] === 'autoconsumo';
+                const nenhumCanal = canaisSelecionados.length === 0;
+                formData.habilitarModuloD = !apenasAutoconsumo && !nenhumCanal;
+            }
+            
+            // Roteamento Módulo B (Q9 - públicos prioritários)
+            if (name === 'publicos_prioritarios') {
+                const publicosSelecionados = formData.respostas[name] || [];
+                const apenasNenhumOuNS = publicosSelecionados.every(p => p === 'nenhum' || p === 'ns');
+                const temPublicoPrioritario = publicosSelecionados.length > 0 && !apenasNenhumOuNS;
+                formData.habilitarModuloB = temPublicoPrioritario;
+            }
+        } else {
+            formData.respostas[name] = input.value;
+        }
+        
+        // Salvar no localStorage
+        localStorage.setItem('emater_form_data', JSON.stringify(formData));
+        
+        console.log('💾 Dado salvo:', name, '=', input.type === 'checkbox' ? formData.respostas[name] : input.value);
+    });
+    
+    // Configurar campos condicionais "Outros"
+    setupConditionalFields();
+}
+
+// Configurar campos condicionais (mostrar/ocultar "Outros")
+function setupConditionalFields() {
+    // Q5: Sistema produtivo - Outro
+    const sistemaProdutivo = document.querySelectorAll('input[name="sistema_produtivo"]');
+    sistemaProdutivo.forEach(radio => {
+        radio.addEventListener('change', function() {
+            const outroField = document.getElementById('sistema_produtivo_outro_field');
+            if (this.value === 'outro') {
+                outroField.style.display = 'block';
+                outroField.querySelector('input').required = true;
+            } else {
+                outroField.style.display = 'none';
+                outroField.querySelector('input').required = false;
+                outroField.querySelector('input').value = '';
+            }
+        });
+    });
+    
+    // Q10: Canais de comercialização - Outros
+    const canaisOutros = document.querySelector('input[name="canais_comercializacao"][value="outros"]');
+    if (canaisOutros) {
+        canaisOutros.addEventListener('change', function() {
+            const outroField = document.getElementById('canais_comercializacao_outros_field');
+            if (this.checked) {
+                outroField.style.display = 'block';
+                outroField.querySelector('input').required = true;
+            } else {
+                outroField.style.display = 'none';
+                outroField.querySelector('input').required = false;
+                outroField.querySelector('input').value = '';
+            }
+        });
+    }
+}
+
+// Inicializar formulário
+function initializeForm() {
+    // Tentar recuperar dados salvos
+    const savedData = localStorage.getItem('emater_form_data');
+    if (savedData) {
+        const shouldRestore = confirm('Encontramos um formulário não concluído. Deseja continuar de onde parou?');
+        if (shouldRestore) {
+            formData = JSON.parse(savedData);
+            restoreFormData();
+        } else {
+            localStorage.removeItem('emater_form_data');
+        }
+    }
+    
+    // Atualizar metadados na tela de fechamento quando entrar no Módulo E
+    if (currentSection === 6) {
+        updateMetadataDisplay();
+    }
+}
+
+// Atualizar exibição de metadados no Módulo E
+function updateMetadataDisplay() {
+    // Preencher data e hora atual
+    const dataHoraField = document.getElementById('e3_data_hora_field');
+    if (dataHoraField) {
+        const now = new Date();
+        dataHoraField.value = formatDateTime(now.toISOString());
+        
+        // Atualizar a cada segundo
+        setInterval(() => {
+            const current = new Date();
+            dataHoraField.value = formatDateTime(current.toISOString());
+        }, 1000);
+    }
+    
+    // Calcular e exibir duração
+    const duracaoField = document.getElementById('e3_duracao_field');
+    if (duracaoField && formData.timestampInicio) {
+        const updateDuracao = () => {
+            const inicio = new Date(formData.timestampInicio);
+            const agora = new Date();
+            const diffMs = agora - inicio;
+            const minutos = Math.floor(diffMs / 60000);
+            const segundos = Math.floor((diffMs % 60000) / 1000);
+            duracaoField.value = `${minutos} minutos e ${segundos} segundos`;
+        };
+        
+        updateDuracao();
+        // Atualizar a cada segundo
+        setInterval(updateDuracao, 1000);
+    }
+}
+
+// Restaurar dados do formulário
+function restoreFormData() {
+    Object.keys(formData.respostas).forEach(name => {
+        const value = formData.respostas[name];
+        const inputs = document.querySelectorAll(`[name="${name}"]`);
+        
+        inputs.forEach(input => {
+            if (input.type === 'radio') {
+                input.checked = input.value === value;
+            } else if (input.type === 'checkbox') {
+                input.checked = Array.isArray(value) && value.includes(input.value);
+            } else {
+                input.value = value;
+            }
+        });
+    });
+}
+
+// Navegar para próxima seção
+function nextSection() {
+    const currentSectionElement = document.getElementById(`section-${currentSection}`);
+    
+    console.log('🔍 Tentando avançar da seção:', currentSection);
+    console.log('📋 FormData atual:', formData);
+    
+    // Validar seção atual
+    if (!validateSection(currentSectionElement)) {
+        console.log('❌ Validação falhou');
+        alert('Por favor, preencha todos os campos obrigatórios antes de continuar.');
+        return;
+    }
+    
+    console.log('✅ Validação passou');
+    
+    // Verificar roteamentos especiais no Módulo I (Consentimento & Identificação)
+    if (currentSection === 0) {
+        // Questão 3: Verificar se NÃO recebeu atendimento Emater (código 900 - inelegível)
+        const atendimentoEmater = formData.respostas.atendimento_emater || formData.atendimentoEmater;
+        console.log('🔍 Atendimento Emater:', atendimentoEmater);
+        
+        if (atendimentoEmater === 'nao') {
+            showEncerramento('inelegivel', 900, 'Não recebeu atendimento da Emater-RO no período 2023-2025');
+            return;
+        }
+        
+        // Questão 4: Verificar recusa em participar (código 901)
+        const consentimento = formData.respostas.consentimento || formData.consentimento;
+        console.log('🔍 Consentimento:', consentimento);
+        
+        if (consentimento === 'nao') {
+            showEncerramento('recusa', 901, 'Não concordou em participar do questionário');
+            return;
+        }
+    }
+    
+    // Verificar se deve pular Módulo B (seção 3) baseado em Q9
+    if (currentSection === 2 && !formData.habilitarModuloB) {
+        console.log('Pulando Módulo B - Não é público prioritário');
+        currentSection++; // Pular para seção 4 (Módulo C)
+    }
+    
+    // Verificar se deve pular Módulo D (seção 5) baseado em Q10
+    if (currentSection === 4 && !formData.habilitarModuloD) {
+        console.log('Pulando Módulo D - Não há vendas além do autoconsumo');
+        currentSection++; // Pular para seção 6 (Módulo VI - Fechamento)
+    }
+    
+    // Ocultar seção atual
+    currentSectionElement.classList.remove('active');
+    
+    // Avançar para próxima seção
+    currentSection++;
+    
+    // Mostrar próxima seção
+    const nextSectionElement = document.getElementById(`section-${currentSection}`);
+    if (nextSectionElement) {
+        nextSectionElement.classList.add('active');
+        updateProgressBar();
+        scrollToTop();
+    } else {
+        // Chegou ao final do formulário
+        finalizarFormulario();
+    }
+}
+
+// Navegar para seção anterior
+function previousSection() {
+    if (currentSection <= 0) return;
+    
+    // Ocultar seção atual
+    document.getElementById(`section-${currentSection}`).classList.remove('active');
+    
+    // Voltar para seção anterior
+    currentSection--;
+    
+    // Verificar se deve pular Módulo B ao voltar
+    if (currentSection === 3 && !formData.habilitarModuloB) {
+        console.log('Pulando Módulo B ao voltar - Não é público prioritário');
+        currentSection = 2; // Voltar para Módulo A
+    }
+    
+    // Verificar se deve pular Módulo D ao voltar
+    if (currentSection === 5 && !formData.habilitarModuloD) {
+        console.log('Pulando Módulo D ao voltar - Não há vendas além do autoconsumo');
+        currentSection = 4; // Voltar para Módulo C
+    }
+    
+    // Mostrar seção anterior
+    document.getElementById(`section-${currentSection}`).classList.add('active');
+    updateProgressBar();
+    scrollToTop();
+}
+
+// Validar seção
+function validateSection(sectionElement) {
+    const requiredInputs = sectionElement.querySelectorAll('[required]');
+    let isValid = true;
+    
+    console.log('🔍 Validando seção. Total de campos required:', requiredInputs.length);
+    
+    requiredInputs.forEach(input => {
+        // Ignorar campos que estão dentro de elementos ocultos (display: none)
+        let parent = input.parentElement;
+        let isHidden = false;
+        
+        while (parent && parent !== sectionElement) {
+            const style = window.getComputedStyle(parent);
+            if (style.display === 'none') {
+                isHidden = true;
+                break;
+            }
+            parent = parent.parentElement;
+        }
+        
+        // Se o campo está oculto, pular validação
+        if (isHidden) {
+            console.log('⏭️ Campo oculto ignorado:', input.name);
+            return;
+        }
+        
+        if (input.type === 'radio') {
+            const radioGroup = sectionElement.querySelectorAll(`[name="${input.name}"]`);
+            const isChecked = Array.from(radioGroup).some(radio => radio.checked);
+            console.log('🔘 Radio', input.name, '- Preenchido:', isChecked);
+            if (!isChecked) {
+                isValid = false;
+                // Destacar campo não preenchido
+                const questionGroup = input.closest('.question-group');
+                if (questionGroup) {
+                    questionGroup.style.border = '2px solid #d32f2f';
+                    questionGroup.style.borderRadius = '8px';
+                    questionGroup.style.padding = '15px';
+                    setTimeout(() => {
+                        questionGroup.style.border = '';
+                        questionGroup.style.padding = '';
+                    }, 3000);
+                }
+            }
+        } else if (input.type === 'checkbox') {
+            // Para checkboxes, verificar se pelo menos um foi marcado no grupo
+            const checkboxGroup = sectionElement.querySelectorAll(`[name="${input.name}"]`);
+            const isChecked = Array.from(checkboxGroup).some(checkbox => checkbox.checked);
+            console.log('☑️ Checkbox', input.name, '- Preenchido:', isChecked);
+            if (!isChecked && input.hasAttribute('required')) {
+                isValid = false;
+                const questionGroup = input.closest('.question-group');
+                if (questionGroup) {
+                    questionGroup.style.border = '2px solid #d32f2f';
+                    questionGroup.style.borderRadius = '8px';
+                    questionGroup.style.padding = '15px';
+                    setTimeout(() => {
+                        questionGroup.style.border = '';
+                        questionGroup.style.padding = '';
+                    }, 3000);
+                }
+            }
+        } else if (!input.value.trim()) {
+            console.log('📝 Input', input.name, '- Preenchido: false');
+            isValid = false;
+            input.classList.add('error');
+            setTimeout(() => {
+                input.classList.remove('error');
+            }, 3000);
+        } else {
+            console.log('📝 Input', input.name, '- Preenchido: true');
+        }
+    });
+    
+    // Validação especial para grupos de checkboxes obrigatórios (Q9, Q10, Q11)
+    const checkboxGroups = ['publicos_prioritarios', 'canais_comercializacao', 'documentacao'];
+    checkboxGroups.forEach(groupName => {
+        const checkboxes = sectionElement.querySelectorAll(`input[name="${groupName}"]`);
+        if (checkboxes.length > 0) {
+            const anyChecked = Array.from(checkboxes).some(cb => cb.checked);
+            if (!anyChecked) {
+                isValid = false;
+                const questionGroup = checkboxes[0].closest('.question-group');
+                if (questionGroup) {
+                    questionGroup.style.border = '2px solid #d32f2f';
+                    questionGroup.style.borderRadius = '8px';
+                    questionGroup.style.padding = '15px';
+                    setTimeout(() => {
+                        questionGroup.style.border = '';
+                        questionGroup.style.padding = '';
+                    }, 3000);
+                }
+            }
+        }
+    });
+    
+    return isValid;
+}
+
+// Mostrar tela de encerramento
+function showEncerramento(tipo, codigo, motivo = '') {
+    // Ocultar seção atual
+    document.getElementById(`section-${currentSection}`).classList.remove('active');
+    
+    // Registrar encerramento
+    formData.codigoEncerramento = codigo;
+    formData.timestampFim = new Date().toISOString();
+    formData.motivoEncerramento = motivo;
+    
+    // Mostrar tela apropriada
+    const sectionElement = document.getElementById(`section-${tipo}`);
+    sectionElement.classList.add('active');
+    
+    // Atualizar timestamp
+    const timestampElement = document.getElementById(`timestamp${tipo === 'recusa' ? 'Recusa' : 'Inelegivel'}`);
+    timestampElement.textContent = formatDateTime(formData.timestampFim);
+    
+    // Salvar dados
+    saveEncerramentoData(tipo, codigo, motivo);
+    
+    // Atualizar barra de progresso para 100%
+    document.getElementById('progressBar').style.width = '100%';
+    
+    scrollToTop();
+}
+
+// Finalizar formulário
+async function finalizarFormulario() {
+    // Validar seção atual antes de finalizar
+    const currentSectionElement = document.getElementById(`section-${currentSection}`);
+    if (!validateSection(currentSectionElement)) {
+        alert('Por favor, preencha todos os campos obrigatórios antes de finalizar.');
+        return;
+    }
+    
+    // Ocultar seção atual
+    currentSectionElement.classList.remove('active');
+    
+    // Gerar protocolo
+    formData.protocolo = gerarProtocolo();
+    formData.timestampFim = new Date().toISOString();
+    
+    // Calcular tempo total
+    const inicio = new Date(formData.timestampInicio);
+    const fim = new Date(formData.timestampFim);
+    const duracaoMinutos = Math.round((fim - inicio) / 60000);
+    formData.duracaoMinutos = duracaoMinutos;
+    
+    // Mostrar tela de conclusão
+    const conclusaoElement = document.getElementById('section-conclusao');
+    conclusaoElement.classList.add('active');
+    
+    // Atualizar informações
+    document.getElementById('protocoloNumero').textContent = formData.protocolo;
+    document.getElementById('timestampConclusao').textContent = formatDateTime(formData.timestampFim);
+    
+    // Adicionar duração se houver elemento para isso
+    const duracaoElement = document.getElementById('duracaoFormulario');
+    if (duracaoElement) {
+        duracaoElement.textContent = `${duracaoMinutos} minutos`;
+    }
+    
+    // Salvar dados finais no IndexedDB
+    try {
+        await salvarFormulario(formData);
+        console.log('Formulário salvo no IndexedDB:', formData.protocolo);
+        
+        // Incrementar contador de sessão
+        incrementarContadorSessao();
+        
+        // Atualizar badge de sincronização
+        await verificarFilaPendente();
+        
+    } catch (error) {
+        console.error('Erro ao salvar formulário:', error);
+        alert('Erro ao salvar dados. Por favor, baixe o JSON manualmente.');
+    }
+    
+    // Atualizar barra de progresso para 100%
+    document.getElementById('progressBar').style.width = '100%';
+    
+    // Limpar dados temporários do localStorage
+    localStorage.removeItem('ematech_formulario_temp');
+    
+    scrollToTop();
+    
+    // Log de conclusão
+    console.log('Formulário finalizado com sucesso!');
+    console.log('Protocolo:', formData.protocolo);
+    console.log('Duração:', duracaoMinutos, 'minutos');
+}
+
+// Reiniciar formulário
+function restartForm() {
+    if (confirm('Tem certeza que deseja reiniciar o formulário? Todos os dados serão perdidos.')) {
+        // Limpar dados
+        localStorage.removeItem('emater_form_data');
+        
+        // Recarregar página
+        location.reload();
+    }
+}
+
+// Atualizar barra de progresso
+function updateProgressBar() {
+    const totalSections = document.querySelectorAll('.form-section').length - 3; // Excluir telas de encerramento e conclusão
+    const progress = (currentSection / totalSections) * 100;
+    document.getElementById('progressBar').style.width = `${progress}%`;
+}
+
+// Gerar protocolo
+function gerarProtocolo() {
+    const timestamp = Date.now();
+    const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+    return `EMATER-${timestamp}-${random}`;
+}
+
+// Formatar data e hora
+function formatDateTime(isoString) {
+    const date = new Date(isoString);
+    return date.toLocaleString('pt-BR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+    });
+}
+
+// Scroll para o topo
+function scrollToTop() {
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+    });
+}
+
+// Salvar dados de encerramento
+async function saveEncerramentoData(tipo, codigo, motivo = '') {
+    const data = {
+        tipo: tipo,
+        codigo: codigo,
+        motivo: motivo,
+        timestamp: formData.timestampFim || new Date().toISOString(),
+        consentimento: formData.consentimento,
+        atendimentoEmater: formData.atendimentoEmater,
+        respostasColetadas: formData.respostas
+    };
+    
+    console.log('Dados de encerramento:', data);
+    
+    // Salvar no IndexedDB
+    try {
+        await salvarEncerramento(data);
+        console.log('Encerramento salvo no IndexedDB');
+        
+        // Atualizar badge de sincronização
+        await verificarFilaPendente();
+    } catch (error) {
+        console.error('Erro ao salvar encerramento:', error);
+    }
+}
+
+// Baixar comprovante
+function downloadRespostas() {
+    const blob = new Blob([JSON.stringify(formData, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `emater_comprovante_${formData.protocolo}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    
+    alert('Comprovante baixado com sucesso!');
+}
+
+// Imprimir comprovante
+function imprimirComprovante() {
+    const comprovanteHTML = `
+        <!DOCTYPE html>
+        <html lang="pt-BR">
+        <head>
+            <meta charset="UTF-8">
+            <title>Comprovante de Participação - Emater-RO</title>
+            <style>
+                body { font-family: Arial, sans-serif; padding: 40px; max-width: 800px; margin: 0 auto; }
+                .header { text-align: center; border-bottom: 3px solid #2e7d32; padding-bottom: 20px; margin-bottom: 30px; }
+                .header h1 { color: #2e7d32; margin: 0; }
+                .info { margin: 20px 0; }
+                .info p { margin: 10px 0; line-height: 1.6; }
+                .info strong { color: #2e7d32; }
+                .footer { margin-top: 40px; text-align: center; font-size: 0.9em; color: #666; }
+            </style>
+        </head>
+        <body>
+            <div class="header">
+                <h1>EMATER-RO</h1>
+                <p>Empresa de Assistência Técnica e Extensão Rural de Rondônia</p>
+                <h2>Comprovante de Participação</h2>
+            </div>
+            <div class="info">
+                <p><strong>Protocolo:</strong> ${formData.protocolo}</p>
+                <p><strong>Data/Hora de Conclusão:</strong> ${formatDateTime(formData.timestampFim)}</p>
+                <p><strong>Duração:</strong> ${formData.duracaoMinutos} minutos</p>
+                <p><strong>Município:</strong> ${formData.respostas.municipio || 'N/A'}</p>
+                <p><strong>Comunidade:</strong> ${formData.respostas.comunidade_localidade || 'N/A'}</p>
+            </div>
+            <div class="info">
+                <p>Declaramos que o produtor(a) rural participou voluntariamente da pesquisa de avaliação dos serviços prestados pela Emater-RO no período de 2023 a 2025.</p>
+                <p>As informações fornecidas serão utilizadas exclusivamente para fins de melhoria dos serviços de assistência técnica e extensão rural.</p>
+            </div>
+            <div class="footer">
+                <p>Este é um documento gerado eletronicamente e possui validade sem assinatura.</p>
+                <p>© ${new Date().getFullYear()} Emater-RO - Todos os direitos reservados</p>
+            </div>
+        </body>
+        </html>
+    `;
+    
+    const printWindow = window.open('', '_blank');
+    printWindow.document.write(comprovanteHTML);
+    printWindow.document.close();
+    printWindow.focus();
+    setTimeout(() => {
+        printWindow.print();
+    }, 500);
+}
+
+// Exportar dados para análise (função administrativa)
+function exportarDados() {
+    const formularios = JSON.parse(localStorage.getItem('emater_formularios_completos') || '[]');
+    const encerramentos = JSON.parse(localStorage.getItem('emater_encerramentos') || '[]');
+    
+    const dadosCompletos = {
+        formularios_completos: formularios,
+        encerramentos: encerramentos,
+        total_completos: formularios.length,
+        total_recusas: encerramentos.filter(e => e.codigo === 901).length,
+        total_inelegiveis: encerramentos.filter(e => e.codigo === 900).length,
+        exportado_em: new Date().toISOString()
+    };
+    
+    const blob = new Blob([JSON.stringify(dadosCompletos, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `emater_dados_completos_${Date.now()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+// Iniciar novo questionário
+function iniciarNovoQuestionario() {
+    if (confirm('Tem certeza que deseja iniciar um novo questionário? Os dados temporários serão limpos.')) {
+        // Limpar localStorage temporário
+        localStorage.removeItem('ematech_formulario_temp');
+        localStorage.removeItem('emater_form_data');
+        
+        // Resetar formulário
+        document.getElementById('surveyForm').reset();
+        
+        // Resetar estado global
+        formData = {
+            timestampInicio: new Date().toISOString(),
+            timestampFim: null,
+            protocolo: null,
+            consentimento: null,
+            atendimentoEmater: null,
+            codigoEncerramento: null,
+            habilitarModuloB: false,
+            habilitarModuloD: false,
+            geolocalizacao: null,
+            fotos: [],
+            respostas: {}
+        };
+        
+        // Voltar para primeira seção
+        currentSection = 0;
+        document.querySelectorAll('.form-section').forEach(section => {
+            section.classList.remove('active');
+        });
+        document.getElementById('section-0').classList.add('active');
+        
+        // Atualizar barra de progresso
+        updateProgressBar();
+        
+        // Rolar para o topo
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        
+        console.log('Novo questionário iniciado');
+    }
+}
+
+// Limpar cache completo (função de teste/debug)
+function limparCache() {
+    if (confirm('⚠️ ATENÇÃO: Isto irá limpar TODOS os dados salvos (formulário, localStorage, Service Worker).\n\nDeseja continuar?')) {
+        // Limpar localStorage
+        localStorage.clear();
+        sessionStorage.clear();
+        
+        // Limpar IndexedDB
+        if (window.indexedDB) {
+            indexedDB.deleteDatabase('EmatechDB');
+        }
+        
+        // Desregistrar Service Worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.getRegistrations().then(registrations => {
+                registrations.forEach(registration => {
+                    registration.unregister();
+                });
+            });
+        }
+        
+        // Limpar cache
+        if ('caches' in window) {
+            caches.keys().then(names => {
+                names.forEach(name => {
+                    caches.delete(name);
+                });
+            });
+        }
+        
+        alert('✅ Cache limpo com sucesso!\n\nA página será recarregada.');
+        
+        // Recarregar página
+        setTimeout(() => {
+            window.location.reload(true);
+        }, 500);
+    }
+}
+
+// ========== MÓDULO A - ROTEAMENTOS CONDICIONAIS ==========
+
+// A1: Adoção de prática sustentável
+function handleA1Change() {
+    const a1Value = document.querySelector('input[name="a1_pratica_sustentavel"]:checked')?.value;
+    const simGroup = document.getElementById('a1_sim_group');
+    const naoGroup = document.getElementById('a1_nao_group');
+    
+    // Limpar required dos campos que serão ocultados
+    if (a1Value === 'sim') {
+        simGroup.style.display = 'block';
+        naoGroup.style.display = 'none';
+        // Tornar campos do grupo Sim obrigatórios
+        document.querySelectorAll('#a1_sim_group [name="a2_praticas"]').forEach(input => {
+            input.closest('.question-group').querySelector('.question-label').classList.add('required');
+        });
+        // Remover obrigatoriedade do grupo Não
+        const a5Input = document.querySelector('input[name="a5_motivo_nao_adocao"]');
+        if (a5Input) a5Input.required = false;
+    } else if (a1Value === 'nao') {
+        simGroup.style.display = 'none';
+        naoGroup.style.display = 'block';
+        // Tornar campo A5 obrigatório
+        const a5Input = document.querySelector('input[name="a5_motivo_nao_adocao"]');
+        if (a5Input) a5Input.required = true;
+        // Remover obrigatoriedade do grupo Sim
+        document.querySelectorAll('#a1_sim_group input[required]').forEach(input => {
+            input.required = false;
+        });
+    } else {
+        simGroup.style.display = 'none';
+        naoGroup.style.display = 'none';
+        // Remover obrigatoriedade de ambos os grupos
+        document.querySelectorAll('#a1_sim_group input[required], #a1_nao_group input[required]').forEach(input => {
+            input.required = false;
+        });
+    }
+}
+
+// A2: Outra prática
+function handleA2OutraChange() {
+    const checkbox = document.querySelector('input[name="a2_praticas"][value="outra"]');
+    const field = document.getElementById('a2_praticas_outra_field');
+    const input = field.querySelector('input');
+    
+    if (checkbox.checked) {
+        field.style.display = 'block';
+        input.required = true;
+    } else {
+        field.style.display = 'none';
+        input.required = false;
+        input.value = '';
+    }
+}
+
+// A5: Outro motivo
+function handleA5OutroChange() {
+    const radio = document.querySelector('input[name="a5_motivo_nao_adocao"][value="outro"]');
+    const field = document.getElementById('a5_motivo_outro_field');
+    const input = field.querySelector('input');
+    
+    if (radio.checked) {
+        field.style.display = 'block';
+        input.required = true;
+    } else {
+        field.style.display = 'none';
+        input.required = false;
+        input.value = '';
+    }
+}
+
+// A6: Produtividade Antes - Não Sabe
+function handleA6AntesNS() {
+    const checkbox = document.querySelector('input[name="a6_produtividade_antes_ns"]');
+    const input = document.querySelector('input[name="a6_produtividade_antes"]');
+    
+    if (checkbox.checked) {
+        input.disabled = true;
+        input.value = '';
+        input.required = false;
+    } else {
+        input.disabled = false;
+        input.required = true;
+    }
+}
+
+// A6: Produtividade Atual - Não Sabe
+function handleA6AtualNS() {
+    const checkbox = document.querySelector('input[name="a6_produtividade_atual_ns"]');
+    const input = document.querySelector('input[name="a6_produtividade_atual"]');
+    
+    if (checkbox.checked) {
+        input.disabled = true;
+        input.value = '';
+        input.required = false;
+    } else {
+        input.disabled = false;
+        input.required = true;
+    }
+}
+
+// A10: Redução de perdas
+function handleA10Change() {
+    const a10Value = document.querySelector('input[name="a10_reducao_perdas"]:checked')?.value;
+    const simGroup = document.getElementById('a10_sim_group');
+    
+    if (a10Value === 'sim') {
+        simGroup.style.display = 'block';
+        const estimativaInput = document.querySelector('input[name="a10_estimativa_reducao"]');
+        if (estimativaInput) estimativaInput.required = true;
+    } else {
+        simGroup.style.display = 'none';
+        const estimativaInput = document.querySelector('input[name="a10_estimativa_reducao"]');
+        if (estimativaInput) {
+            estimativaInput.required = false;
+            // Desmarcar todas as opções
+            document.querySelectorAll('input[name="a10_estimativa_reducao"]').forEach(radio => {
+                radio.checked = false;
+            });
+        }
+    }
+}
+
+// A11: Agregação de valor
+function handleA11Change() {
+    const a11Value = document.querySelector('input[name="a11_agregacao_valor"]:checked')?.value;
+    const simGroup = document.getElementById('a11_sim_group');
+    
+    if (a11Value === 'sim') {
+        simGroup.style.display = 'block';
+        // Tornar campos obrigatórios
+        document.querySelectorAll('#a11_sim_group input[name="a11_tipos_agregacao"]').forEach(input => {
+            input.closest('.question-group').querySelector('.question-label').classList.add('required');
+        });
+    } else {
+        simGroup.style.display = 'none';
+        // Remover obrigatoriedade
+        document.querySelectorAll('#a11_sim_group input[required]').forEach(input => {
+            input.required = false;
+        });
+        // Desmarcar checkboxes
+        document.querySelectorAll('#a11_sim_group input[type="checkbox"]').forEach(cb => {
+            cb.checked = false;
+        });
+        // Limpar campos de texto
+        document.querySelectorAll('#a11_sim_group input[type="text"]').forEach(txt => {
+            txt.value = '';
+        });
+    }
+}
+
+// A11: Fomento
+function handleA11FomentoChange() {
+    const checkbox = document.querySelector('input[name="a11_tipos_agregacao"][value="fomento"]');
+    const field = document.getElementById('a11_fomento_field');
+    const input = field.querySelector('input');
+    
+    if (checkbox.checked) {
+        field.style.display = 'block';
+        input.required = true;
+    } else {
+        field.style.display = 'none';
+        input.required = false;
+        input.value = '';
+    }
+}
+
+// A11: Outra agregação
+function handleA11OutraChange() {
+    const checkbox = document.querySelector('input[name="a11_tipos_agregacao"][value="outra"]');
+    const field = document.getElementById('a11_outra_field');
+    const input = field.querySelector('input');
+    
+    if (checkbox.checked) {
+        field.style.display = 'block';
+        input.required = true;
+    } else {
+        field.style.display = 'none';
+        input.required = false;
+        input.value = '';
+    }
+}
+
+// A14: Outra dificuldade
+function handleA14OutraChange() {
+    const checkbox = document.querySelector('input[name="a14_dificuldades"][value="outra"]');
+    const field = document.getElementById('a14_outra_field');
+    const input = field.querySelector('input');
+    
+    if (checkbox && checkbox.checked) {
+        field.style.display = 'block';
+        input.required = true;
+    } else {
+        field.style.display = 'none';
+        input.required = false;
+        input.value = '';
+    }
+}
+
+// Limitar checkboxes selecionados
+function limitCheckboxes(name, max) {
+    const checkboxes = document.querySelectorAll(`input[name="${name}"]`);
+    const checked = Array.from(checkboxes).filter(cb => cb.checked);
+    
+    if (checked.length >= max) {
+        checkboxes.forEach(cb => {
+            if (!cb.checked) {
+                cb.disabled = true;
+            }
+        });
+    } else {
+        checkboxes.forEach(cb => {
+            cb.disabled = false;
+        });
+    }
+}
+
+// ========== MÓDULO B - ROTEAMENTOS CONDICIONAIS ==========
+
+// B1: Ações específicas para público prioritário
+function handleB1Change() {
+    const b1Value = document.querySelector('input[name="b1_acoes_especificas"]:checked')?.value;
+    const simGroup = document.getElementById('b1_sim_group');
+    
+    if (b1Value === 'sim') {
+        simGroup.style.display = 'block';
+        // Tornar campos obrigatórios
+        document.querySelectorAll('#b1_sim_group input[name="b1_temas"]').forEach(input => {
+            input.closest('.question-group').querySelector('.question-label').classList.add('required');
+        });
+    } else {
+        simGroup.style.display = 'none';
+        // Remover obrigatoriedade
+        document.querySelectorAll('#b1_sim_group input').forEach(input => {
+            if (input.type === 'checkbox') {
+                input.checked = false;
+            } else if (input.type === 'text') {
+                input.value = '';
+                input.required = false;
+            }
+        });
+    }
+}
+
+// B1: Outros temas
+function handleB1OutrosChange() {
+    const checkbox = document.querySelector('input[name="b1_temas"][value="outros"]');
+    const field = document.getElementById('b1_temas_outros_field');
+    const input = field.querySelector('input');
+    
+    if (checkbox && checkbox.checked) {
+        field.style.display = 'block';
+        input.required = true;
+    } else {
+        field.style.display = 'none';
+        input.required = false;
+        input.value = '';
+    }
+}
+
+// B9: Outra barreira
+function handleB9OutraChange() {
+    const checkbox = document.querySelector('input[name="b9_barreiras"][value="outra"]');
+    const field = document.getElementById('b9_barreiras_outra_field');
+    const input = field.querySelector('input');
+    
+    if (checkbox && checkbox.checked) {
+        field.style.display = 'block';
+        input.required = true;
+    } else {
+        field.style.display = 'none';
+        input.required = false;
+        input.value = '';
+    }
+}
+
+// ========== MÓDULO C - ROTEAMENTOS CONDICIONAIS ==========
+
+// C1: Serviços buscados - controlar exibição das demais questões
+function handleC1Change() {
+    const servicosSelecionados = Array.from(
+        document.querySelectorAll('input[name="c1_servicos_buscados"]:checked')
+    ).map(input => input.value);
+    
+    const detalhesGroup = document.getElementById('c1_detalhes_group');
+    const nenhumCheckbox = document.querySelector('input[name="c1_servicos_buscados"][value="nenhum"]');
+    
+    // Se marcar "Nenhum", desmarcar outros
+    if (nenhumCheckbox && nenhumCheckbox.checked) {
+        document.querySelectorAll('input[name="c1_servicos_buscados"]').forEach(cb => {
+            if (cb.value !== 'nenhum') {
+                cb.checked = false;
+            }
+        });
+    }
+    
+    // Mostrar ou ocultar detalhes
+    const apenasNenhum = servicosSelecionados.length === 1 && servicosSelecionados[0] === 'nenhum';
+    const nenhumSelecionado = servicosSelecionados.length === 0;
+    
+    if (apenasNenhum || nenhumSelecionado) {
+        detalhesGroup.style.display = 'none';
+        // Remover required dos campos ocultos
+        document.querySelectorAll('#c1_detalhes_group input[required]').forEach(input => {
+            input.required = false;
+        });
+    } else {
+        detalhesGroup.style.display = 'block';
+        // Restaurar required dos campos visíveis
+        document.querySelectorAll('#c1_detalhes_group input[name*="c"][type="radio"]').forEach(input => {
+            if (input.name.startsWith('c') && input.name !== 'c1_servicos_buscados') {
+                input.required = true;
+            }
+        });
+    }
+    
+    console.log('Serviços buscados:', servicosSelecionados);
+}
+
+// C1: Checkbox "Nenhum" - desmarcar outros
+function handleC1NenhumChange() {
+    const nenhumCheckbox = document.querySelector('input[name="c1_servicos_buscados"][value="nenhum"]');
+    
+    if (nenhumCheckbox && nenhumCheckbox.checked) {
+        document.querySelectorAll('input[name="c1_servicos_buscados"]').forEach(cb => {
+            if (cb.value !== 'nenhum') {
+                cb.checked = false;
+            }
+        });
+    }
+    
+    handleC1Change(); // Atualizar visibilidade
+}
+
+// C1: Outros serviços
+function handleC1OutrosChange() {
+    const checkbox = document.querySelector('input[name="c1_servicos_buscados"][value="outros"]');
+    const field = document.getElementById('c1_outros_field');
+    const input = field.querySelector('input');
+    
+    if (checkbox && checkbox.checked) {
+        field.style.display = 'block';
+        input.required = true;
+    } else {
+        field.style.display = 'none';
+        input.required = false;
+        input.value = '';
+    }
+}
+
+// C6: Outro mecanismo
+function handleC6OutroChange() {
+    const checkbox = document.querySelector('input[name="c6_mecanismos"][value="outro"]');
+    const field = document.getElementById('c6_outro_field');
+    const input = field.querySelector('input');
+    
+    if (checkbox && checkbox.checked) {
+        field.style.display = 'block';
+        input.required = true;
+    } else {
+        field.style.display = 'none';
+        input.required = false;
+        input.value = '';
+    }
+}
+
+// C8: Outro apoio
+function handleC8OutroChange() {
+    const checkbox = document.querySelector('input[name="c8_apoio_pendencias"][value="outro"]');
+    const field = document.getElementById('c8_outro_field');
+    const input = field.querySelector('input');
+    
+    if (checkbox && checkbox.checked) {
+        field.style.display = 'block';
+        input.required = true;
+    } else {
+        field.style.display = 'none';
+        input.required = false;
+        input.value = '';
+    }
+}
+
+// ========== MÓDULO D - ROTEAMENTOS CONDICIONAIS ==========
+
+// D1: Orientação baseada na demanda
+function handleD1Change() {
+    const d1Value = document.querySelector('input[name="d1_orientacao_demanda"]:checked')?.value;
+    const simGroup = document.getElementById('d1_sim_group');
+    
+    if (d1Value === 'sim') {
+        simGroup.style.display = 'block';
+        // Tornar campos obrigatórios
+        document.querySelectorAll('#d1_sim_group input[name="d2_tipo_informacao"]').forEach(input => {
+            input.closest('.question-group').querySelector('.question-label').classList.add('required');
+        });
+    } else {
+        simGroup.style.display = 'none';
+        // Limpar seleções e remover obrigatoriedade
+        document.querySelectorAll('#d1_sim_group input[type="checkbox"]').forEach(cb => {
+            cb.checked = false;
+        });
+    }
+}
+
+// D7: APL/vocação territorial
+function handleD7Change() {
+    const d7Value = document.querySelector('input[name="d7_apl"]:checked')?.value;
+    const simGroup = document.getElementById('d7_sim_group');
+    
+    if (d7Value === 'sim') {
+        simGroup.style.display = 'block';
+        const alinhamentoInput = document.querySelector('input[name="d7_alinhamento_apl"]');
+        if (alinhamentoInput) alinhamentoInput.required = true;
+    } else {
+        simGroup.style.display = 'none';
+        // Limpar seleção e remover obrigatoriedade
+        document.querySelectorAll('input[name="d7_alinhamento_apl"]').forEach(radio => {
+            radio.checked = false;
+            radio.required = false;
+        });
+    }
+}
+
+// D8: Ações coletivas do território
+function handleD8Change() {
+    const d8Value = document.querySelector('input[name="d8_acoes_coletivas"]:checked')?.value;
+    const simGroup = document.getElementById('d8_sim_group');
+    
+    if (d8Value === 'sim') {
+        simGroup.style.display = 'block';
+        const textarea = document.querySelector('textarea[name="d8_quais_acoes"]');
+        if (textarea) textarea.required = true;
+    } else {
+        simGroup.style.display = 'none';
+        // Limpar campo e remover obrigatoriedade
+        const textarea = document.querySelector('textarea[name="d8_quais_acoes"]');
+        if (textarea) {
+            textarea.value = '';
+            textarea.required = false;
+        }
+    }
+}
+
+// D12: Outra dificuldade
+function handleD12OutraChange() {
+    const checkbox = document.querySelector('input[name="d12_dificuldades"][value="outra"]');
+    const field = document.getElementById('d12_outra_field');
+    const input = field.querySelector('input');
+    
+    if (checkbox && checkbox.checked) {
+        field.style.display = 'block';
+        input.required = false; // Campos condicionais não são obrigatórios
+    } else {
+        field.style.display = 'none';
+        input.required = false;
+        input.value = '';
+    }
+}
+
+// ========== MÓDULO E - FECHAMENTO ==========
+
+// E1: Autoriza contato posterior
+function handleE1Change() {
+    const e1Value = document.querySelector('input[name="e1_autoriza_contato"]:checked')?.value;
+    const simGroup = document.getElementById('e1_sim_group');
+    
+    if (e1Value === 'sim') {
+        simGroup.style.display = 'block';
+    } else {
+        simGroup.style.display = 'none';
+        // Limpar campo
+        const telefoneInput = document.querySelector('input[name="e1_telefone_whatsapp"]');
+        if (telefoneInput) {
+            telefoneInput.value = '';
+        }
+    }
+}
+
+// ========== GERENCIAMENTO DE FOTOS ==========
+
+const MAX_FOTOS = 5;
+const MAX_TAMANHO_MB = 5; // 5MB por foto
+const MAX_TAMANHO_BYTES = MAX_TAMANHO_MB * 1024 * 1024;
+
+// Capturar foto pela câmera
+function capturarFotoCamera() {
+    if (formData.fotos.length >= MAX_FOTOS) {
+        alert(`Limite de ${MAX_FOTOS} fotos atingido.`);
+        return;
+    }
+    
+    // Criar input temporário para captura de câmera
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.capture = 'environment'; // Usar câmera traseira em dispositivos móveis
+    
+    input.onchange = (e) => {
+        handleFileSelect(e);
+    };
+    
+    input.click();
+}
+
+// Processar arquivos selecionados
+function handleFileSelect(event) {
+    const files = event.target.files;
+    
+    if (!files || files.length === 0) return;
+    
+    // Verificar limite
+    const espacoDisponivel = MAX_FOTOS - formData.fotos.length;
+    if (files.length > espacoDisponivel) {
+        alert(`Você pode adicionar apenas mais ${espacoDisponivel} foto(s). Limite: ${MAX_FOTOS} fotos.`);
+        return;
+    }
+    
+    // Processar cada arquivo
+    Array.from(files).forEach(file => {
+        // Validar tipo
+        if (!file.type.startsWith('image/')) {
+            alert(`${file.name} não é uma imagem válida.`);
+            return;
+        }
+        
+        // Validar tamanho
+        if (file.size > MAX_TAMANHO_BYTES) {
+            alert(`${file.name} é muito grande. Tamanho máximo: ${MAX_TAMANHO_MB}MB.`);
+            return;
+        }
+        
+        // Ler e converter para base64
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const fotoData = {
+                nome: file.name,
+                tipo: file.type,
+                tamanho: file.size,
+                data: e.target.result, // base64
+                timestamp: new Date().toISOString()
+            };
+            
+            // Adicionar ao array
+            formData.fotos.push(fotoData);
+            
+            console.log(`📸 Foto adicionada: ${file.name} (${(file.size / 1024).toFixed(1)}KB)`);
+            
+            // Atualizar interface
+            atualizarGaleriaFotos();
+        };
+        
+        reader.onerror = () => {
+            alert(`Erro ao processar ${file.name}`);
+        };
+        
+        reader.readAsDataURL(file);
+    });
+    
+    // Limpar input
+    event.target.value = '';
+}
+
+// Remover foto
+function removerFoto(index) {
+    if (confirm('Deseja remover esta foto?')) {
+        const foto = formData.fotos[index];
+        formData.fotos.splice(index, 1);
+        console.log(`🗑️ Foto removida: ${foto.nome}`);
+        atualizarGaleriaFotos();
+    }
+}
+
+// Atualizar galeria de fotos
+function atualizarGaleriaFotos() {
+    const gallery = document.getElementById('fotos-gallery');
+    const counter = document.getElementById('fotos-count');
+    
+    if (!gallery || !counter) return;
+    
+    // Atualizar contador
+    counter.textContent = `${formData.fotos.length} foto(s) adicionada(s)`;
+    
+    // Limpar galeria
+    gallery.innerHTML = '';
+    
+    // Adicionar fotos
+    formData.fotos.forEach((foto, index) => {
+        const div = document.createElement('div');
+        div.className = 'foto-item';
+        
+        const tamanhoKB = (foto.tamanho / 1024).toFixed(1);
+        const dataFormatada = new Date(foto.timestamp).toLocaleString('pt-BR', {
+            day: '2-digit',
+            month: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+        
+        div.innerHTML = `
+            <img src="${foto.data}" alt="${foto.nome}">
+            <button class="foto-item-remove" onclick="removerFoto(${index})" title="Remover foto">
+                ×
+            </button>
+            <div class="foto-item-info">
+                ${tamanhoKB}KB • ${dataFormatada}
+            </div>
+        `;
+        
+        gallery.appendChild(div);
+    });
+    
+    console.log(`🖼️ Galeria atualizada: ${formData.fotos.length} fotos`);
+}
+
+// Visualizar foto em tamanho grande
+function visualizarFoto(index) {
+    const foto = formData.fotos[index];
+    const modal = document.createElement('div');
+    modal.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.9);
+        z-index: 10000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+    `;
+    
+    const img = document.createElement('img');
+    img.src = foto.data;
+    img.style.cssText = 'max-width: 90%; max-height: 90%; border-radius: 8px;';
+    
+    modal.appendChild(img);
+    modal.onclick = () => document.body.removeChild(modal);
+    
+    document.body.appendChild(modal);
+}
+
+// ========== FIM GERENCIAMENTO DE FOTOS ==========

@@ -1,0 +1,66 @@
+# Arquivos que NÃO devem ir para o Railway
+
+# Checkpoints e backups locais
+CHECKPOINT_*
+*.backup
+*.backup-*
+
+# Scripts PowerShell (só funcionam no Windows)
+*.ps1
+
+# Notebooks Jupyter
+*.ipynb
+
+# Logs do XAMPP
+*.log
+
+# Arquivos temporários
+*.tmp
+*.temp
+
+# Configurações locais do XAMPP
+xampp/
+
+# Pacotes de tablets
+PACOTE_TABLETS_*
+
+# Arquivos de diagnóstico
+diagnostico-*.ps1
+corrigir-*.ps1
+detectar-*.ps1
+configurar-*.ps1
+criar-*.ps1
+reiniciar-*.ps1
+ativar-*.ps1
+
+# Documentação de instalação local
+INSTALACAO-*.md
+README-MYSQL.md
+GUIA-TESTE.md
+
+# Scripts de instalação MySQL
+INSTALAR-MYSQL.ps1
+
+# Arquivos de teste local
+test-simple.html
+teste-*.html
+limpar-indexeddb.html
+
+# Arquivos corrompidos/backup
+*.corrupted
+*.backup-*
+
+# Python local
+servidor-tablets.py
+iniciar-servidor-tablets.ps1
+__pycache__/
+*.pyc
+
+# Git
+.git/
+.gitignore
+
+# IDE
+.vscode/
+.idea/
+*.swp
